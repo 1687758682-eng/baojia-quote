@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>防爆配电箱报价单</title>
+<style>
+  :root{
+    --blue:#1f4e79; --blue-2:#2f7fd1; --ink:#1f2937; --muted:#5b6b7f;
+    --line:#d7dee8; --bg:#eef1f5; --soft:#f6f9fc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-size:13px; line-height:1.6;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px;
+    flex-wrap:wrap; padding:10px 18px; background:#12324f; color:#fff;
+    box-shadow:0 2px 10px rgba(10,25,45,.25);
+  }
+  .toolbar .brand{font-weight:700; letter-spacing:1px; margin-right:6px}
+  .toolbar .brand small{font-weight:400; opacity:.65; margin-left:8px; letter-spacing:0}
+  .tools{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-left:auto}
+  .btn{
+    border:1px solid rgba(255,255,255,.3); background:transparent; color:#fff;
+    padding:7px 14px; border-radius:6px; font-size:13px; cursor:pointer;
+    transition:.15s; white-space:nowrap; font-family:inherit;
+  }
+  .btn:hover{background:rgba(255,255,255,.12)}
+  .btn.primary{background:var(--blue-2); border-color:var(--blue-2)}
+  .btn.primary:hover{background:#3d8ede}
+  .btn.danger-ghost{border-color:rgba(255,140,140,.5); color:#ffb4b4}
+  .btn.danger-ghost:hover{background:rgba(255,80,80,.15)}
+  .sep{width:1px; height:20px; background:rgba(255,255,255,.2)}
+
+  /* ---------- sheet ---------- */
+  .sheet{
+    background:#fff; width:210mm; min-height:297mm; margin:26px auto; padding:12mm 11mm 10mm;
+    box-shadow:0 8px 28px rgba(15,35,60,.13); border-radius:2px;
+  }
+  .doc-head{display:grid; grid-template-columns:1fr auto 186px; align-items:start; gap:10px;
+            border-bottom:2.5px solid var(--blue); padding-bottom:12px; position:relative}
+  .doc-head > .co{grid-column:1 / 2}
+  .doc-head > .meta{grid-column:3 / 4}
+  .co-name{font-size:16px; font-weight:700; color:var(--blue); letter-spacing:.3px; outline:none; margin-top:6px}
+  .co-sub{font-size:7.5px; letter-spacing:1.6px; color:#9aa8b8; margin-top:3px; text-transform:uppercase}
+  .co-slogan{margin-top:7px; font-size:13px; font-weight:700; color:#0f7b6c; letter-spacing:3px;
+             border-left:3px solid #0f7b6c; padding-left:8px; line-height:1.2}
+  .doc-title{
+    position:absolute; left:50%; top:0; transform:translateX(-50%);
+    text-align:center; padding:0 6px; pointer-events:none;
+  }
+  .doc-title h1{pointer-events:auto}
+  .doc-title h1{margin:8px 0 2px; font-size:21px; letter-spacing:3px; color:#12324f; font-weight:700; white-space:nowrap}
+  .doc-title .en{font-size:8.5px; letter-spacing:6px; color:#9aa8b8; white-space:nowrap}
+  .meta{font-size:11.5px; padding-top:4px}
+  .meta .row{display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:7px}
+  .meta label{color:var(--muted); white-space:nowrap}
+  .meta input{
+    width:100px; text-align:right; font:inherit; color:var(--ink);
+    border:0; border-bottom:1px dashed #c3cddb; background:transparent; outline:none; padding:2px 0;
+  }
+  .meta input:focus{border-bottom-color:var(--blue-2); background:#f2f8ff}
+  .meta input.wide{width:112px}
+
+
+  /* ---------- 客户信息 ---------- */
+  .cust-wrap{position:relative; margin:12px 0 10px}
+  .cust{
+    display:grid; grid-template-columns:1fr 1fr; gap:6px 26px;
+    padding:10px 14px; background:var(--soft); border:1px solid #e2e9f2; border-radius:4px;
+  }
+  .cust .f{display:flex; align-items:center; gap:8px}
+  .cust label{color:var(--muted); min-width:56px; font-size:12.5px}
+  .cust input{
+    flex:1; font:inherit; color:var(--ink); border:0; background:transparent; outline:none;
+    border-bottom:1px dashed #cfd9e6; padding:2px 0; min-width:0;
+  }
+  .cust input:focus{border-bottom-color:var(--blue-2); background:#eef6ff}
+  .cust-tools{position:absolute; right:0; top:-16px; z-index:2}
+  .cust-tools button{
+    font-size:10px; padding:2px 8px; border:1px solid #cfd9e6; background:#fff;
+    color:#8296aa; border-radius:3px; cursor:pointer; font-family:inherit;
+  }
+  .cust-tools button:hover{border-color:var(--blue-2); color:var(--blue-2)}
+  .cust-off{display:none; margin-top:10px; padding:12px; text-align:center; font-size:11px;
+            color:#9aa8b8; border:1px dashed #d5dfea; border-radius:4px}
+  .cust-wrap.off .cust{display:none}
+  .cust-wrap.off .cust-off{display:block}
+
+  /* ---------- groups ---------- */
+  .grp{ margin:0 0 12px; border:1px solid #dde6f0; border-radius:4px; }
+  .grp:first-child{margin-top:14px}
+  .grp-head{
+    background:#eef4fb; border-left:3px solid var(--blue);
+    border-radius:3px 3px 0 0;
+  }
+  .head-main{display:flex; align-items:center; gap:8px; padding:6px 9px}
+  .head-dims{
+    display:flex; align-items:center; gap:5px; padding:2px 9px 6px;
+    font-size:10.5px; color:#7d8ea1; border-top:1px dashed #d9e5f2;
+  }
+  .dim-inp{
+    width:52px; text-align:center; font:inherit; font-weight:700; font-size:11px;
+    color:#33465c; border:0; border-bottom:1px dashed #c9d6e5; background:transparent;
+    outline:none; padding:1px 2px;
+  }
+  .dim-inp:focus{border-bottom-color:var(--blue-2); background:#fff}
+  .area-out{margin-left:auto; color:var(--blue); font-weight:700; font-size:11px}
+
+  /* 箱体行：型号栏内直接填尺寸并算展开面积 */
+  .boxspec{padding:0}
+  .boxspec-box{padding:3px 4px}
+  .spec-inp{
+    width:100%; border:0; background:transparent; font:inherit; font-size:11px;
+    color:inherit; outline:none; padding:0 0 1px;
+  }
+  .spec-inp:focus{background:#eef6ff; border-radius:2px}
+  .dims-mini{
+    display:flex; align-items:center; gap:1px; flex-wrap:nowrap; overflow:hidden;
+    font-size:8.5px; color:#8a97a8; line-height:1.7; white-space:nowrap;
+  }
+  .dim-mini{
+    width:24px; border:0; border-bottom:1px dashed #d5dfea; background:transparent;
+    font:inherit; font-size:8.5px; text-align:center; color:#33465c; outline:none; padding:0;
+  }
+  .dim-mini:focus{border-bottom-color:var(--blue-2); background:#fff}
+  .dim-mini::-webkit-outer-spin-button, .dim-mini::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .area-mini{margin-left:2px; color:var(--blue); font-weight:700; white-space:nowrap; font-size:8px}
+  .grp-no{
+    font-weight:700; color:#fff; background:var(--blue); font-size:11px;
+    padding:1px 7px; border-radius:3px; letter-spacing:.5px; flex:none;
+  }
+  .grp-title{
+    flex:1; min-width:0; font:inherit; font-weight:700; font-size:12.5px; color:#12324f;
+    border:0; background:transparent; outline:none; padding:2px 0;
+    border-bottom:1px dashed transparent;
+  }
+  .grp-title:focus, .grp-ex:focus{border-bottom-color:var(--blue-2); background:#fff}
+  .ex-wrap{display:flex; align-items:center; gap:3px; flex:none}
+  .ex-wrap .combo{width:112px}
+  .grp-ex{
+    width:100%; font:inherit; font-size:11px; color:#4b5a6b; text-align:center;
+    border:0; background:transparent; outline:none; padding:2px 14px 2px 2px;
+    border-bottom:1px dashed transparent;
+  }
+  .ex-toggle{
+    border:0; background:transparent; color:#a8b8c9; font-size:10px;
+    cursor:pointer; padding:1px 2px; font-family:inherit;
+  }
+  .ex-toggle:hover{color:var(--blue-2)}
+  .ex-off{display:none; font-size:10px; color:#9aa8b8; border:1px dashed #d5dfea;
+          border-radius:3px; padding:2px 7px; white-space:nowrap}
+  .ex-wrap.off .ex-off{display:inline}
+  .combo-list.wide{min-width:178px}
+  .grp-qty{display:flex; align-items:center; gap:3px; font-size:11.5px; color:var(--muted); flex:none}
+  .grp-qty input{
+    width:38px; text-align:center; font:inherit; font-weight:700; color:var(--ink);
+    border:0; border-bottom:1px dashed #c3cddb; background:transparent; outline:none;
+  }
+  .grp-qty input:focus{border-bottom-color:var(--blue-2); background:#fff}
+  .grp-area{display:flex; align-items:center; gap:3px; font-size:11.5px; color:var(--muted); flex:none}
+  .grp-area input{
+    width:46px; text-align:center; font:inherit; font-weight:700; color:var(--ink);
+    border:0; border-bottom:1px dashed #c3cddb; background:transparent; outline:none;
+  }
+  .grp-area input:focus{border-bottom-color:var(--blue-2); background:#fff}
+  .items td.price-auto .ci{color:#1f4e79; font-weight:700; background:#f2f8ff}
+  .mini{
+    border:1px solid #c3d2e4; background:#fff; color:#3b5a7a; border-radius:4px;
+    font-size:11px; padding:2px 8px; cursor:pointer; font-family:inherit; white-space:nowrap;
+  }
+  .mini:hover{background:#e8f2fd; border-color:var(--blue-2); color:var(--blue)}
+  .mini.del:hover{background:#fdeaea; border-color:#e59a9a; color:#c0392b}
+
+  .tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  table.items{width:100%; border-collapse:collapse; table-layout:fixed}
+  .items th{
+    background:#f7fafd; color:#46617d; font-weight:600; font-size:11px; white-space:nowrap;
+    padding:5px 4px; border-bottom:1px solid #dde6f0; border-right:1px solid #e8eef6; text-align:center;
+  }
+  .items th:last-child{border-right:0}
+  .items td{
+    border-bottom:1px solid #e8eef6; border-right:1px solid #eef3f9;
+    padding:0; height:25px; font-size:11.5px; vertical-align:middle;
+  }
+  .items td:last-child{border-right:0}
+  .items tbody tr:hover td{background:#f7fbff}
+  .items td.idx{text-align:center; color:#96a3b4; font-size:11px}
+  .items td.money{text-align:right; padding-right:7px; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .items td.txt{padding:0}
+  .ce{
+    min-height:15px; padding:4px 5px; outline:none; line-height:1.35;
+    word-break:break-word; overflow-wrap:anywhere;
+  }
+  .ce:focus{background:#eef6ff; box-shadow:inset 0 -2px 0 var(--blue-2)}
+  .ce:empty:before{content:attr(data-ph); color:#c6d0dd}
+  .items td.num .ci{
+    width:100%; border:0; background:transparent; font:inherit; color:inherit; outline:none;
+    padding:5px 4px; text-align:right; -moz-appearance:textfield;
+  }
+  .items td.num .ci:focus{background:#eef6ff; box-shadow:inset 0 -2px 0 var(--blue-2)}
+  .items td.num .ci::-webkit-outer-spin-button,
+  .items td.num .ci::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+
+  /* 名称 / 品牌：可手输 + 下拉 */
+  .combo{position:relative; width:100%}
+  .combo-inp{
+    width:100%; border:0; background:transparent; font:inherit; color:inherit;
+    outline:none; padding:5px 16px 5px 5px; height:100%;
+  }
+  .combo-inp:focus{background:#eef6ff; box-shadow:inset 0 -2px 0 var(--blue-2)}
+  .combo-inp::placeholder{color:#c6d0dd}
+  .combo-btn{
+    position:absolute; right:1px; top:50%; transform:translateY(-50%);
+    width:14px; height:16px; border:0; background:transparent; color:#9fb2c7;
+    font-size:0; cursor:pointer; padding:0; line-height:1;
+  }
+  .combo-btn::before{
+    content:''; display:block; width:0; height:0; margin:5px auto 0;
+    border-left:3.5px solid transparent; border-right:3.5px solid transparent;
+    border-top:4.5px solid #9fb2c7;
+  }
+  .combo-btn:hover::before{border-top-color:var(--blue-2)}
+  .combo-list{
+    position:absolute; left:-1px; top:100%; min-width:132px; max-height:196px; overflow:auto;
+    background:#fff; border:1px solid #c9d7e6; border-radius:4px;
+    box-shadow:0 8px 20px rgba(20,40,70,.16); margin:3px 0 0; padding:3px;
+    list-style:none; display:none; z-index:90;
+  }
+  .combo-list.open{display:block}
+  .combo-list li{padding:4px 8px; font-size:11.5px; cursor:pointer; border-radius:3px;
+                 white-space:nowrap; color:#33465c}
+  .combo-list li:hover{background:#eaf3fd; color:var(--blue)}
+
+  /* 行首 + / 行尾 − */
+  td.act-l, td.act-r{ text-align:center; padding:2px 0; }
+  .rowbtn{
+    width:16px; height:16px; line-height:13px; padding:0; border-radius:50%;
+    border:1px solid #cfdaea; background:#fff; color:#7d9ab9; font-size:12px;
+    cursor:pointer; font-family:inherit; transition:.12s; display:block; margin:0 auto;
+  }
+  .rowbtn:hover{background:#e8f2fd; border-color:var(--blue-2); color:var(--blue)}
+  .rowbtn.minus{color:#c9a0a0; border-color:#e8d3d3}
+  .rowbtn.minus:hover{background:#fdeaea; border-color:#e59a9a; color:#c0392b}
+  .rowbtn.hidden{visibility:hidden}
+
+  .grp-foot{
+    display:flex; justify-content:flex-end; align-items:center; gap:12px;
+    padding:5px 9px; background:#fafcff; font-size:11.5px; color:#4b5a6b;
+    border-top:1px solid #e8eef6;
+  }
+  .grp-foot b{color:#12324f; font-size:12.5px; font-variant-numeric:tabular-nums}
+  .grp-foot .eq{color:var(--blue); font-size:13px}
+  .grp-tax{color:#1f6b4f; background:#eaf6f0; border:1px solid #cfe8dc; padding:1px 8px; border-radius:3px; font-size:11px; font-weight:700}
+
+  .addon-bar{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    margin:2px 0 8px; padding:7px 12px; background:#f7fbff;
+    border:1px dashed #cfe0f2; border-radius:5px; font-size:11.5px; color:#5b6b7f;
+  }
+  .addon-bar-title{font-weight:700; color:#1f4e79}
+  .addon-bar label{display:flex; align-items:center; gap:4px}
+  .addon-bar input{
+    width:56px; border:1px solid #dfe8f2; border-radius:4px; padding:2px 5px;
+    font:inherit; font-size:12px; text-align:right; outline:none; background:#fff;
+  }
+  .addon-bar input:focus{border-color:var(--blue-2)}
+  .addon-bar em{font-style:normal; font-size:10.5px; color:#a1afbf}
+  .tip{margin:2px 2px 12px; font-size:10.5px; color:#8a97a8}
+  .empty-hint{
+    margin:16px 0; padding:18px; text-align:center; color:#8a97a8; font-size:12px;
+    border:1px dashed #cfd9e6; border-radius:4px; background:#fbfdff;
+  }
+
+  /* ---------- totals ---------- */
+  .bottom{display:flex; gap:18px; align-items:flex-start; margin-top:6px}
+  .notes{flex:1; font-size:10.5px; color:#5b6b7f; line-height:1.9}
+  .notes b{color:#33465c}
+  .totals{width:290px; font-size:12.5px; flex:none}
+  .totals .tr{display:flex; justify-content:space-between; align-items:center;
+             padding:5px 9px; border-bottom:1px solid #e6ecf3}
+  .totals .tr span:last-child{font-variant-numeric:tabular-nums}
+  .totals input{
+    width:78px; text-align:right; font:inherit; border:0; background:transparent;
+    border-bottom:1px dashed #cfd9e6; outline:none; color:inherit;
+  }
+  .tax-wrap{display:flex; align-items:center; gap:3px}
+  .tax-wrap input{width:66px !important; text-align:right}
+  .tax-wrap em{font-style:normal; font-size:11px; color:#8a97a8}
+  .totals select{
+    background:transparent; color:var(--ink); border:0; border-bottom:1px dashed #cfd9e6;
+    padding:1px 0; font-size:12.5px; max-width:none;
+  }
+  .totals .grand{background:var(--blue); color:#fff; font-weight:700; font-size:14.5px;
+                 padding:9px 9px; border-radius:3px; margin-top:4px; border:0}
+  .totals .upper{padding:6px 9px; font-size:12px; color:#33465c; background:#f6f9fc;
+                 border:1px solid #e2e9f2; border-radius:3px; margin-top:6px; text-align:center; letter-spacing:1px}
+
+  /* ---------- signature ---------- */
+  .sign-wrap{position:relative; margin-top:18px}
+  .sign-tools{position:absolute; right:0; top:-17px; z-index:3}
+  .sign-tools button{
+    font-size:10px; padding:2px 8px; border:1px solid #cfd9e6; background:#fff;
+    color:#8296aa; border-radius:3px; cursor:pointer; font-family:inherit;
+  }
+  .sign-tools button:hover{border-color:var(--blue-2); color:var(--blue-2)}
+  .sign-off{display:none; margin-top:16px; padding:14px; text-align:center; font-size:11px;
+            color:#9aa8b8; border:1px dashed #d5dfea; border-radius:4px}
+  .sign-wrap.off .sign{display:none}
+  .sign-wrap.off .sign-off{display:block}
+  .sign{display:flex; justify-content:space-between; gap:40px; font-size:12px; color:#33465c}
+  .sign .col{width:46%}
+  .sign .line{margin-top:28px; border-top:1px solid #b9c5d4; padding-top:5px;
+              font-size:11px; color:#8a97a8; display:flex; justify-content:space-between}
+  .foot{margin-top:12px; padding-top:8px; border-top:1px dashed #dde5ee;
+        font-size:9.5px; color:#a8b4c2; text-align:center; letter-spacing:1px}
+
+  /* ---------- option manager ---------- */
+  .modal{position:fixed; inset:0; background:rgba(12,28,48,.45); display:none; z-index:100;
+         align-items:center; justify-content:center}
+  .modal.open{display:flex}
+  .modal-box{background:#fff; width:900px; max-width:94vw; max-height:84vh; border-radius:8px;
+             box-shadow:0 24px 60px rgba(0,0,0,.28); display:flex; flex-direction:column; overflow:hidden}
+  .modal-head{display:flex; justify-content:space-between; align-items:center;
+              padding:12px 16px; border-bottom:1px solid #e5ecf4; font-size:14px; color:#12324f}
+  .modal-head button{border:0; background:transparent; font-size:15px; cursor:pointer; color:#8496a9}
+  .modal-head button:hover{color:#c0392b}
+  .modal-body{display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; padding:14px 16px; overflow:auto}
+  .opt-sec{border:1px solid #e5ecf4; border-radius:6px; display:flex; flex-direction:column; min-height:0; min-width:0}
+  .opt-title{padding:6px 10px; background:#f2f7fc; font-size:12px; font-weight:700; color:#1f4e79;
+             border-bottom:1px solid #e5ecf4}
+  .opt-list{list-style:none; margin:0; padding:6px; overflow:auto; max-height:46vh; flex:1}
+  .opt-list li{display:flex; align-items:center; gap:3px; padding:2px 0}
+  .opt-list input{flex:1; min-width:0; border:1px solid #dfe8f2; border-radius:4px;
+                  padding:3px 6px; font:inherit; font-size:12px; outline:none}
+  .opt-list input:focus{border-color:var(--blue-2)}
+  .opt-btn{border:1px solid #dfe8f2; background:#fff; border-radius:3px; width:20px; height:20px;
+           line-height:1; font-size:11px; cursor:pointer; color:#7d8ea1; padding:0; flex:none}
+  .opt-btn:hover{border-color:var(--blue-2); color:var(--blue)}
+  .opt-btn:disabled{opacity:.3; cursor:default}
+  .opt-btn.del:hover{border-color:#e59a9a; color:#c0392b}
+  .opt-add{display:flex; gap:6px; padding:8px; border-top:1px solid #eef3f9}
+  .opt-add input{flex:1; min-width:0; border:1px solid #dfe8f2; border-radius:4px;
+                 padding:4px 6px; font:inherit; font-size:12px; outline:none}
+  .opt-add input:focus{border-color:var(--blue-2)}
+  .opt-add button{border:0; background:var(--blue-2); color:#fff; border-radius:4px;
+                  padding:4px 10px; font-size:12px; cursor:pointer; font-family:inherit}
+  .opt-add button:hover{background:#3d8ede}
+  @media (max-width:900px){ .modal-body{grid-template-columns:1fr 1fr} .modal-box{width:94vw} }
+  .addon-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+             padding:10px 16px; border-top:1px solid #eef3f9; background:#fbfdff;
+             font-size:12px; color:#5b6b7f}
+  .addon-title{font-weight:700; color:#1f4e79}
+  .addon-row input{width:66px; border:1px solid #dfe8f2; border-radius:4px; padding:4px 6px;
+                   font:inherit; font-size:12.5px; text-align:right; outline:none}
+  .addon-row input:focus{border-color:var(--blue-2)}
+  .addon-row em{font-style:normal; font-size:11px; color:#9aa8b8}
+  .modal-foot{padding:8px 16px; border-top:1px solid #e5ecf4; font-size:11px; color:#8a97a8; text-align:right}
+
+
+  .disc-cell{padding:0}
+  .disc-inp{
+    width:100%; border:0; background:transparent; font:inherit; color:inherit;
+    outline:none; padding:5px 12px 5px 4px; text-align:right;
+  }
+  .disc-inp:focus{background:#eef6ff; box-shadow:inset 0 -2px 0 var(--blue-2)}
+  .disc-cell .combo-btn{right:2px}
+
+  /* ---------- box calculator ---------- */
+  .items td.specbox{position:relative}
+  .specbox .ce{padding-right:42px}
+  .calc-btn{
+    position:absolute; right:3px; top:3px; font-size:9px; padding:1px 5px;
+    border:1px solid #c3d2e4; background:#fff; color:#5b7fa6; border-radius:3px;
+    cursor:pointer; font-family:inherit; line-height:1.4;
+  }
+  .calc-btn:hover{border-color:var(--blue-2); color:var(--blue)}
+  .calc-box{width:820px}
+  .calc-body{display:grid; grid-template-columns:1fr 1.15fr; gap:16px; padding:16px}
+  .calc-panel{border:1px solid #e5ecf4; border-radius:6px; padding:14px; background:#fff}
+  .calc-row3{display:flex; align-items:flex-end; gap:8px}
+  .calc-field{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px}
+  .calc-field span{font-size:11px; color:#7d8ea1}
+  .calc-field input{
+    width:100%; border:1px solid #dfe8f2; border-radius:5px; padding:8px 8px;
+    font:inherit; font-size:16px; font-weight:700; color:#12324f; text-align:center; outline:none;
+  }
+  .calc-field input:focus{border-color:var(--blue-2); box-shadow:0 0 0 2px rgba(47,127,209,.12)}
+  .calc-x{color:#b6c4d4; padding-bottom:10px}
+  .calc-unit{display:flex; align-items:center; gap:6px; margin-top:10px}
+  .calc-unit button{
+    border:1px solid #dfe8f2; background:#fff; color:#7d8ea1; border-radius:4px;
+    padding:3px 12px; font:inherit; font-size:12px; cursor:pointer;
+  }
+  .calc-unit button.on{background:#eaf3fd; border-color:var(--blue-2); color:var(--blue); font-weight:700}
+  .calc-hint{font-size:11px; color:#a1afbf; margin-left:4px}
+  .calc-field-line{display:flex; align-items:center; gap:8px; margin-top:14px; padding-top:12px;
+                   border-top:1px dashed #e5ecf4; font-size:12px; color:#5b6b7f}
+  .calc-field-line input{
+    flex:1; border:1px solid #dfe8f2; border-radius:5px; padding:7px 8px; font:inherit;
+    font-size:15px; font-weight:700; color:#12324f; text-align:right; outline:none;
+  }
+  .calc-field-line input:focus{border-color:var(--blue-2)}
+  .calc-field-line em{font-style:normal; font-size:11px; color:#8a97a8}
+  .calc-cards{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px}
+  .calc-card{border:1px solid #e5ecf4; border-radius:5px; padding:8px 10px; background:#fafcff}
+  .calc-card span{display:block; font-size:10.5px; color:#8a97a8}
+  .calc-card b{display:block; font-size:17px; color:#12324f; line-height:1.4; font-variant-numeric:tabular-nums}
+  .calc-card i{font-style:normal; font-size:10px; color:#9aa8b8}
+  .calc-card.hl{background:#eef6ff; border-color:#cfe3fb}
+  .calc-card.hl b{color:#1f4e79}
+  .calc-tbl{width:100%; border-collapse:collapse; margin-top:10px; font-size:11.5px}
+  .calc-tbl th{color:#8a97a8; font-weight:600; text-align:left; padding:4px 6px; border-bottom:1px solid #eef3f9}
+  .calc-tbl td{padding:4px 6px; border-bottom:1px solid #f3f7fb; color:#33465c}
+  .calc-tbl td:last-child, .calc-tbl th:last-child{text-align:right; font-variant-numeric:tabular-nums}
+  .calc-vol{margin-top:8px; font-size:11.5px; color:#5b6b7f}
+  .calc-vol b{color:#12324f}
+  .calc-foot{display:flex; align-items:center; justify-content:space-between; gap:12px;
+             padding:10px 16px; border-top:1px solid #e5ecf4; background:#fafcff}
+  .calc-note{font-size:11px; color:#9aa8b8}
+  .calc-actions{display:flex; gap:8px}
+  .btn-plain{border:1px solid #dfe8f2; background:#fff; color:#5b6b7f; border-radius:5px;
+             padding:6px 14px; font:inherit; font-size:12.5px; cursor:pointer}
+  .btn-solid{border:0; background:var(--blue-2); color:#fff; border-radius:5px;
+             padding:7px 16px; font:inherit; font-size:12.5px; cursor:pointer}
+  .btn-solid:hover{background:#3d8ede}
+  @media (max-width:820px){ .calc-body{grid-template-columns:1fr} }
+
+  /* ---------- print ---------- */
+  @page{ size:A4; margin:11mm }
+  @media print{
+    body{background:#fff}
+    .no-print{display:none !important}
+    .sheet{width:auto; min-height:auto; margin:0; padding:0; box-shadow:none; border-radius:0}
+    .items tbody tr:hover td{background:transparent}
+    tr{break-inside:avoid}
+    .grp-head{background:#eef4fb !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    .sign{break-inside:avoid}
+    .ex-off{display:none !important}
+    /* 操作列：保留列结构避免错位，只隐藏内容并把列宽压到 0 */
+    .items col.c-l, .items col.c-r{width:0 !important}
+    td.print-hide, th.print-hide{visibility:hidden; border:0 !important; padding:0 !important}
+    .rowbtn, .combo-btn{display:none !important}
+    /* 折扣列只在屏幕上显示，打印/导出不含 */
+    .items col.c-d{width:0 !important}
+    .items col.c-p{width:0 !important}
+    th.disc-col, td.disc-col, th.price-col, td.price-col{visibility:hidden; border:0 !important; padding:0 !important}
+    td.disc-col *, td.price-col *{display:none !important}
+    .combo-inp{padding:4px 4px 4px 5px}
+    .grp-ex{padding:2px 4px 2px 4px}
+    .combo-list{display:none !important}
+    /* 打印时去掉输入框虚线，数值更干净 */
+    .meta input, .grp-qty input, .totals input, .cust input{border-bottom:0 !important}
+    .totals select{-webkit-appearance:none; appearance:none; border-bottom:0 !important; padding-right:0}
+    .grp-qty input{width:2em; min-width:0; padding:0}
+    .dim-inp{border-bottom:0 !important}
+    .dim-mini, .spec-inp{border-bottom:0 !important}
+    .dim-mini::placeholder{color:transparent !important}
+    .dims-mini:not(.has-dims){display:none !important}
+    .dim-inp::placeholder{color:transparent !important}
+  }
+  @media screen and (max-width:820px){
+    body{-webkit-text-size-adjust:100%}
+    .sheet{width:auto; margin:8px; padding:14px 10px}
+    .doc-head{display:block}
+    .doc-title{position:static; transform:none; margin:10px 0 2px}
+    .doc-title h1{margin:12px 0 2px; font-size:19px; letter-spacing:2px}
+    .co-name{font-size:15px}
+    .meta{margin-top:8px; max-width:260px}
+    .bottom{flex-direction:column}
+    .totals{width:100%}
+    .head-main{flex-wrap:wrap; row-gap:6px}
+    .grp-title{flex:1 1 100%}
+
+    /* 工具栏：横向滑动，不换行 */
+    .toolbar{padding:8px 10px; gap:6px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch}
+    .toolbar .brand{display:none}
+    .tools{margin-left:0; flex-wrap:nowrap; gap:6px}
+    .btn{padding:6px 10px; font-size:12px; flex:none}
+
+    /* 表格：保持可读宽度，左右滑动 */
+    .tbl-wrap{margin:0 -2px}
+    .items{min-width:840px}
+    .items th{padding:4px 3px; font-size:10.5px}
+    .items td{font-size:11px}
+    .ce,.combo-inp,.name-inp,.spec-inp{padding:4px 4px}
+    .cust{padding:8px 10px; grid-template-columns:1fr}
+    .grp-foot{display:flex; flex-direction:column; align-items:flex-end; gap:2px; line-height:1.7; font-size:10.5px; padding:6px 8px}
+    .grp-foot b{font-size:11.5px}
+    .grp-tax{font-size:10px; padding:1px 6px}
+    .empty-hint{padding:14px 10px; font-size:12px; line-height:1.7}
+    .tip{font-size:10px}
+    .addon-bar{padding:6px 9px}
+    .sign{flex-direction:column; gap:14px}
+    .sign .col{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <div class="brand">防爆配电箱报价 <small>Quotation</small></div>
+  <div class="tools">
+    <button class="btn" id="btnAddGroup">＋ 添加配电箱</button>
+    <button class="btn" id="btnOpts">选项管理</button>
+    <button class="btn" id="btnDisc">隐藏折扣列</button>
+    <span class="sep"></span>
+    <button class="btn primary" id="btnXlsx">导出 Excel</button>
+    <button class="btn" id="btnCsv">导出 CSV</button>
+    <button class="btn" id="btnPrint">打印 / PDF</button>
+    <button class="btn danger-ghost" id="btnReset">清空重填</button>
+  </div>
+</div>
+
+
+<div class="sheet" id="sheet">
+
+  <!-- 抬头 -->
+  <div class="doc-head">
+    <div class="co">
+      <div class="co-name" contenteditable="true" data-meta="company">浙江御恒电气有限公司</div>
+      <div class="co-sub">Explosion-proof Electrical Equipment</div>
+      <div class="co-slogan" contenteditable="true" data-meta="slogan">御恒防爆 · 安全可靠</div>
+    </div>
+    <div class="doc-title">
+      <h1>防爆配电箱报价单</h1>
+      <div class="en">QUOTATION</div>
+    </div>
+    <div class="meta">
+      <div class="row"><label>报价单号</label><input data-meta="no" class="wide"></div>
+      <div class="row"><label>日　　期</label><input data-meta="date" class="wide"></div>
+      <div class="row"><label>有效期</label><input data-meta="valid"></div>
+    </div>
+  </div>
+
+  <!-- 客户信息 -->
+  <div class="cust-wrap" id="custWrap">
+    <div class="cust-tools no-print"><button id="btnCust" type="button">隐藏客户信息</button></div>
+    <div class="cust">
+      <div class="f"><label>客户名称</label><input data-meta="customer"></div>
+      <div class="f"><label>项目名称</label><input data-meta="project"></div>
+      <div class="f"><label>联 系 人</label><input data-meta="contact"></div>
+      <div class="f"><label>联系电话</label><input data-meta="phone"></div>
+    </div>
+    <div class="cust-off no-print">客户信息已隐藏 · 导出与打印时不显示</div>
+  </div>
+
+  <!-- 分项明细 -->
+  <div id="groups"></div>
+  <div class="addon-bar no-print">
+    <span class="addon-bar-title">附件加价</span>
+    <label>塑壳类 +<input data-addon="addonShell" type="number" min="0" step="1"> 元/只</label>
+    <label>微型类 +<input data-addon="addonMini" type="number" min="0" step="1"> 元/只</label>
+    <em>仅本页计价用，不打印、不导出</em>
+  </div>
+
+  <div class="tip no-print">※ 点每行左侧「＋」插入一行，右侧「−」删除该行（第 1、2 行不可删）；型号/规格里写成 800*600*300，碳钢/不锈钢自动按展开面积算单价；手机上表格可左右滑动查看。</div>
+
+  <!-- 合计 + 条款 -->
+  <div class="bottom">
+    <div class="notes">
+      <b>报价说明</b>
+      <ol style="margin:4px 0 0;padding-left:17px">
+        <li>本公司专业生产：防爆配电箱 / 柜。</li>
+        <li>本报价单为按图纸之评估报价，如与实际需求或图纸不符，报价将予以调整。</li>
+        <li>运输方式：市区物流自提。</li>
+        <li>付款方式：预付 30%，发货前付 70%。</li>
+        <li>交货期：合同签订后并收到预付款及图纸确认后 10 个工作日内。</li>
+        <li>报价有效期：报价核准之日起 7 个工作日。</li>
+      </ol>
+    </div>
+    <div class="totals">
+      <div class="tr"><span>合计（未税）</span><span id="subTotal">0.00</span></div>
+      <div class="tr"><span>税率</span>
+        <span class="tax-wrap">
+          <input id="taxRate" type="number" min="0" step="0.1" list="taxPresets" autocomplete="off">
+          <em>%</em>
+        </span>
+      </div>
+      <div class="tr"><span>税额</span><span id="taxAmt">0.00</span></div>
+      <div class="tr grand"><span>价税合计</span><span id="grandTotal">¥ 0.00</span></div>
+      <div class="upper" id="upperText">人民币零元整</div>
+    </div>
+  </div>
+
+  <!-- 签章 -->
+  <div class="sign-wrap" id="signWrap">
+    <div class="sign-tools no-print">
+      <button id="btnSign" type="button">隐藏签章</button>
+    </div>
+    <div class="sign">
+      <div class="col">
+        供方（盖章）：<span contenteditable="true" data-meta="company2">浙江御恒电气有限公司</span>
+        <div class="line"><span>授权代表：</span><span>日期：　　年　　月　　日</span></div>
+      </div>
+      <div class="col">
+        需方（盖章）：
+        <div class="line"><span>授权代表：</span><span>日期：　　年　　月　　日</span></div>
+      </div>
+    </div>
+    <div class="sign-off no-print" id="signOff">签章区已隐藏 · 导出与打印时不显示</div>
+  </div>
+
+  <div class="foot">本报价单经双方确认后可作为合同附件 · 报价单号 <span id="footNo"></span></div>
+</div>
+
+
+<datalist id="taxPresets">
+  <option value="13"></option><option value="10"></option><option value="9"></option>
+  <option value="7.5"></option><option value="6"></option><option value="3"></option>
+  <option value="1"></option><option value="0"></option>
+</datalist>
+
+<div class="modal no-print" id="calcModal">
+  <div class="modal-box calc-box">
+    <div class="modal-head">
+      <b>箱体面积计算器</b>
+      <button id="calcClose" title="关闭">✕</button>
+    </div>
+    <div class="calc-body">
+      <div class="calc-panel">
+        <div class="calc-row3">
+          <label class="calc-field"><span>长 L</span><input id="calcL" type="number" min="0" step="1" value="0"></label>
+          <span class="calc-x">×</span>
+          <label class="calc-field"><span>宽（深）W</span><input id="calcW" type="number" min="0" step="1" value="0"></label>
+          <span class="calc-x">×</span>
+          <label class="calc-field"><span>高 H</span><input id="calcH" type="number" min="0" step="1" value="0"></label>
+        </div>
+        <div class="calc-unit">
+          <button type="button" data-unit="mm" class="on">mm</button>
+          <button type="button" data-unit="cm">cm</button>
+          <span class="calc-hint" id="calcUnitHint">毫米（mm）</span>
+        </div>
+        <div class="calc-field-line">
+          <span>单价</span>
+          <input id="calcRate" type="number" min="0" step="0.01" value="0">
+          <em>元/㎡</em>
+        </div>
+      </div>
+
+      <div class="calc-panel">
+        <div class="calc-cards">
+          <div class="calc-card"><span>外表面积</span><b id="calcArea">—</b><i>m²</i></div>
+          <div class="calc-card"><span>单价</span><b id="calcRateOut">—</b><i>元/㎡</i></div>
+          <div class="calc-card hl"><span>单台金额</span><b id="calcAmount">—</b><i>元</i></div>
+        </div>
+        <table class="calc-tbl">
+          <thead><tr><th>面别</th><th>算式</th><th>面积 m²</th></tr></thead>
+          <tbody>
+            <tr><td>前 / 后面板</td><td>2 × L × H</td><td id="calcFace1">—</td></tr>
+            <tr><td>左 / 右侧板</td><td>2 × W × H</td><td id="calcFace2">—</td></tr>
+            <tr><td>顶 / 底板</td><td>2 × L × W</td><td id="calcFace3">—</td></tr>
+          </tbody>
+        </table>
+        <div class="calc-vol">内部容积 <b id="calcVol">—</b> L</div>
+      </div>
+    </div>
+    <div class="calc-foot">
+      <span class="calc-note">表面积按外形尺寸计算，未含折边、拼接与损耗</span>
+      <span class="calc-actions">
+        <button type="button" class="btn-plain" id="calcCancel">取消</button>
+        <button type="button" class="btn-solid" id="calcApply">应用到报价单</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="modal no-print" id="optModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <b>选项管理</b>
+      <button id="optClose" title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <section class="opt-sec">
+        <div class="opt-title">箱体材质</div>
+        <ul class="opt-list" id="optListBox"></ul>
+        <div class="opt-add"><input id="optAddBox" placeholder="新增材质"><button type="button" data-key="box">添加</button></div>
+      </section>
+      <section class="opt-sec">
+        <div class="opt-title">元器件名称</div>
+        <ul class="opt-list" id="optListPart"></ul>
+        <div class="opt-add"><input id="optAddPart" placeholder="新增元器件"><button type="button" data-key="part">添加</button></div>
+      </section>
+      <section class="opt-sec">
+        <div class="opt-title">防爆标志</div>
+        <ul class="opt-list" id="optListEx"></ul>
+        <div class="opt-add"><input id="optAddEx" placeholder="新增标志"><button type="button" data-key="ex">添加</button></div>
+      </section>
+      <section class="opt-sec">
+        <div class="opt-title">品牌</div>
+        <ul class="opt-list" id="optListBrand"></ul>
+        <div class="opt-add"><input id="optAddBrand" placeholder="新增品牌"><button type="button" data-key="brand">添加</button></div>
+      </section>
+    </div>
+    <div class="addon-row">
+      <span class="addon-title">附件加价</span>
+      <label>塑壳类 + <input id="addonShell" data-addon="addonShell" type="number" min="0" step="1"> 元/只</label>
+      <label>微型类 + <input id="addonMini" data-addon="addonMini" type="number" min="0" step="1"> 元/只</label>
+      <em>塑壳断路器 / 塑壳漏电断路器 → 前者；微型断路器 / 微型漏电断路器 → 后者</em>
+    </div>
+    <div class="modal-foot">↑↓ 调整顺序 · ✕ 删除 · 改动立即生效并自动保存</div>
+  </div>
+</div>
+
+<script>/* ============================================================
+   状态
+   ============================================================ */
+const STORE_KEY = 'ex-quote-v4';
+
+/* 可自定义的下拉选项 */
+const DEFAULT_OPTIONS = {
+  box:  ['铝合金防爆箱', '碳钢防爆箱', '不锈钢防爆箱'],
+  part: ['塑壳断路器', '微型断路器', '塑壳漏电断路器', '微型漏电断路器', '交流接触器', '热继电器', '中间继电器',
+         '时间继电器', '电流表', '电压表', '端子排', '防爆插销',
+         '防爆指示灯', '防爆按钮', '防爆旋钮', '防爆鼠标', '防爆键盘', '人工辅材'],
+  ex:   ['Ex db IIBT4/T6', 'Ex db IICT4/T6', 'Ex db eb IIBT4/T6', 'Ex db eb IICT4/T6'],
+  brand:['正泰', '德力西', '友泰', '施耐德', 'ABB']
+};
+function cloneOptions(){
+  return {
+    box: DEFAULT_OPTIONS.box.slice(),
+    part: DEFAULT_OPTIONS.part.slice(),
+    ex: DEFAULT_OPTIONS.ex.slice(),
+    brand: DEFAULT_OPTIONS.brand.slice()
+  };
+}
+
+/* 元器件价格库（来自 元器件价格表.xlsx，后续补全后替换即可） */
+const PRICE_DB = {"塑壳断路器":{"正泰":[["NXM 3P/63A",322.0],["NXM 3P/125A",406.0],["NXM 3P/160A",600.0],["NXM 3P/250A",659.0],["NXM 3P/400A",1453.0],["NXM 4P/125A",553.0],["NXM 4P/160A",808.0],["NXM 4P/250A",891.0],["NXM 4P/400A",2117.0]],"德力西":[["CDM3 3P/63A",329.0],["CDM3 3P/125A",414.0],["CDM3 3P/160A",612.0],["CDM3 3P/250A",672.0],["CDM3 3P/400A",1483.0],["CDM3 4P/125A",565.0],["CDM3 4P/160A",824.0],["CDM3 4P/250A",909.0],["CDM3 4P/400A",2160.0]]},"塑壳漏电断路器":{"正泰":[["NXMLE 3P/125A",809.0],["NXMLE 3P/160A",1058.0],["NXMLE 3P/250A",1121.0],["NXMLE 3P/400A",2289.0],["NXMLE 4P/125A",865.0],["NXMLE 4P/160A",1200.0],["NXMLE 4P/250A",1240.0],["NXMLE 4P/400A",2594.0]],"德力西":[["CDM3LS 3P/125A",830.0],["CDM3LS 3P/160A",1043.0],["CDM3LS 3P/250A",1086.0],["CDM3LS 3P/400A",2300.0],["CDM3LS 4P/125A",887.0],["CDM3LS 4P/160A",1188.0],["CDM3LS 4P/250A",1202.0],["CDM3LS 4P/400A",2607.0]]},"微型断路器":{"正泰":[["NXB 1P/10A",20.0],["NXB 1P/16A",20.0],["NXB 1P/20A",20.0],["NXB 1P/25A",20.0],["NXB 1P/32A",20.0],["NXB 1P/40A",22.0],["NXB 1P/50A",22.0],["NXB 1P/63A",22.0],["NXB 1P/63A（125A壳架）",52.0],["NXB 1P/80A",54.0],["NXB 1P/100A",55.0],["NXB 1P/125A",71.0],["NXB 1P+N/10A",35.0],["NXB 1P+N/16A",35.0],["NXB 1P+N/20A",35.0],["NXB 1P+N/25A",35.0],["NXB 1P+N/32A",35.0],["NXB 1P+N/40A",39.0],["NXB 1P+N/50A",40.0],["NXB 1P+N/63A",40.0],["NXB 2P/10A",40.0],["NXB 2P/16A",40.0],["NXB 2P/20A",40.0],["NXB 2P/25A",40.0],["NXB 2P/32A",40.0],["NXB 2P/40A",45.0],["NXB 2P/50A",46.0],["NXB 2P/63A",46.0],["NXB 2P/63A（125A壳架）",114.0],["NXB 2P/80A",114.0],["NXB 2P/100A",114.0],["NXB 2P/125A",142.0],["NXB 3P/10A",58.0],["NXB 3P/16A",58.0],["NXB 3P/20A",58.0],["NXB 3P/25A",58.0],["NXB 3P/32A",58.0],["NXB 3P/40A",66.0],["NXB 3P/50A",69.0],["NXB 3P/63A",69.0],["NXB 3P/63A（125A壳架）",161.0],["NXB 3P/80A",160.0],["NXB 3P/100A",158.0],["NXB 3P/125A",216.0],["NXB 3P+N/10A",69.0],["NXB 3P+N/16A",69.0],["NXB 3P+N/20A",69.0],["NXB 3P+N/25A",69.0],["NXB 3P+N/32A",69.0],["NXB 3P+N/40A",78.0],["NXB 3P+N/50A",81.0],["NXB 3P+N/63A",81.0],["NXB 4P/10A",80.0],["NXB 4P/16A",80.0],["NXB 4P/20A",80.0],["NXB 4P/25A",80.0],["NXB 4P/32A",80.0],["NXB 4P/40A",90.0],["NXB 4P/50A",95.0],["NXB 4P/63A",95.0],["NXB 4P/63A（125A壳架）",239.0],["NXB 4P/80A",245.0],["NXB 4P/100A",244.0],["NXB 4P/125A",289.0]],"德力西":[["DZ47S 1P/10A",21.0],["DZ47S 1P/16A",21.0],["DZ47S 1P/20A",21.0],["DZ47S 1P/25A",21.0],["DZ47S 1P/32A",21.0],["DZ47S 1P/40A",24.0],["DZ47S 1P/50A",24.0],["DZ47S 1P/63A",24.0],["DZ47S 1P/63A（125A壳架）",53.0],["DZ47S 1P/80A",55.0],["DZ47S 1P/100A",56.0],["DZ47S 1P/125A",73.0],["DZ47S 1P+N/10A",36.0],["DZ47S 1P+N/16A",36.0],["DZ47S 1P+N/20A",36.0],["DZ47S 1P+N/25A",36.0],["DZ47S 1P+N/32A",36.0],["DZ47S 1P+N/40A",41.0],["DZ47S 1P+N/50A",42.0],["DZ47S 1P+N/63A",42.0],["DZ47S 2P/10A",42.0],["DZ47S 2P/16A",42.0],["DZ47S 2P/20A",42.0],["DZ47S 2P/25A",42.0],["DZ47S 2P/32A",42.0],["DZ47S 2P/40A",47.0],["DZ47S 2P/50A",49.0],["DZ47S 2P/63A",49.0],["DZ47S 2P/63A（125A壳架）",116.0],["DZ47S 2P/80A",116.0],["DZ47S 2P/100A",116.0],["DZ47S 2P/125A",145.0],["DZ47S 3P/10A",63.0],["DZ47S 3P/16A",63.0],["DZ47S 3P/20A",63.0],["DZ47S 3P/25A",63.0],["DZ47S 3P/32A",63.0],["DZ47S 3P/40A",71.0],["DZ47S 3P/50A",74.0],["DZ47S 3P/63A",74.0],["DZ47S 3P/63A（125A壳架）",165.0],["DZ47S 3P/80A",163.0],["DZ47S 3P/100A",161.0],["DZ47S 3P/125A",220.0],["DZ47S 3P+N/10A",72.0],["DZ47S 3P+N/16A",72.0],["DZ47S 3P+N/20A",72.0],["DZ47S 3P+N/25A",72.0],["DZ47S 3P+N/32A",72.0],["DZ47S 3P+N/40A",81.0],["DZ47S 3P+N/50A",85.0],["DZ47S 3P+N/63A",85.0],["DZ47S 4P/10A",82.0],["DZ47S 4P/16A",82.0],["DZ47S 4P/20A",82.0],["DZ47S 4P/25A",82.0],["DZ47S 4P/32A",82.0],["DZ47S 4P/40A",93.0],["DZ47S 4P/50A",98.0],["DZ47S 4P/63A",98.0],["DZ47S 4P/63A（125A壳架）",244.0],["DZ47S 4P/80A",250.0],["DZ47S 4P/100A",249.0],["DZ47S 4P/125A",295.0]]},"微型漏电断路器":{"正泰":[["NXBLE 1P+N/10A",80.0],["NXBLE 1P+N/16A",80.0],["NXBLE 1P+N/20A",80.0],["NXBLE 1P+N/25A",80.0],["NXBLE 1P+N/32A",80.0],["NXBLE 1P+N/40A",84.0],["NXBLE 1P+N/50A",91.0],["NXBLE 1P+N/63A",91.0],["NXBLE 1P+N/63A（125A壳架）",159.0],["NXBLE 1P+N/80A",159.0],["NXBLE 1P+N/100A",154.0],["NXBLE 1P+N/125A",181.0],["NXBLE 2P/10A",99.0],["NXBLE 2P/16A",99.0],["NXBLE 2P/20A",99.0],["NXBLE 2P/25A",99.0],["NXBLE 2P/32A",99.0],["NXBLE 2P/40A",108.0],["NXBLE 2P/50A",115.0],["NXBLE 2P/63A",115.0],["NXBLE 2P/63A（125A壳架）",223.0],["NXBLE 2P/80A",219.0],["NXBLE 2P/100A",216.0],["NXBLE 2P/125A",254.0],["NXBLE 3P/10A",134.0],["NXBLE 3P/16A",134.0],["NXBLE 3P/20A",134.0],["NXBLE 3P/25A",134.0],["NXBLE 3P/32A",134.0],["NXBLE 3P/40A",134.0],["NXBLE 3P/50A",143.0],["NXBLE 3P/63A",143.0],["NXBLE 3P/63A（125A）",315.0],["NXBLE 3P/80A",315.0],["NXBLE 3P/100A",305.0],["NXBLE 3P/125A",372.0],["NXBLE 3P+N/10A",147.0],["NXBLE 3P+N/16A",147.0],["NXBLE 3P+N/20A",147.0],["NXBLE 3P+N/25A",147.0],["NXBLE 3P+N/32A",147.0],["NXBLE 3P+N/40A",147.0],["NXBLE 3P+N/50A",155.0],["NXBLE 3P+N/63A",155.0],["NXBLE 3P+N/63A（125A壳架）",329.0],["NXBLE 3P+N/80A",324.0],["NXBLE 3P+N/100A",319.0],["NXBLE 3P+N/125A",397.0],["NXBLE 4P/10A",176.0],["NXBLE 4P/16A",176.0],["NXBLE 4P/20A",176.0],["NXBLE 4P/25A",176.0],["NXBLE 4P/32A",176.0],["NXBLE 4P/40A",177.0],["NXBLE 4P/50A",188.0],["NXBLE 4P/63A",188.0],["NXBLE 4P/63A（125A壳架）",408.0],["NXBLE 4P/80A",401.0],["NXBLE 4P/100A",395.0],["NXBLE 4P/125A",492.0]],"德力西":[["DZ47SLES 1P+N/10A",63.0],["DZ47SLES 1P+N/16A",61.0],["DZ47SLES 1P+N/20A",61.0],["DZ47SLES 1P+N/25A",61.0],["DZ47SLES 1P+N/32A",61.0],["DZ47SLES 1P+N/40A",83.0],["DZ47SLES 1P+N/50A",90.0],["DZ47SLES 1P+N/63A",90.0],["DZ47SLES 1P+N/63A（125A壳架）",163.0],["DZ47SLES 1P+N/80A",163.0],["DZ47SLES 1P+N/100A",158.0],["DZ47SLES 1P+N/125A",186.0],["DZ47SLES 2P/10A",83.0],["DZ47SLES 2P/16A",81.0],["DZ47SLES 2P/20A",81.0],["DZ47SLES 2P/25A",81.0],["DZ47SLES 2P/32A",81.0],["DZ47SLES 2P/40A",106.0],["DZ47SLES 2P/50A",113.0],["DZ47SLES 2P/63A",113.0],["DZ47SLES 2P/63A（125A壳架）",228.0],["DZ47SLES 2P/80A",221.0],["DZ47SLES 2P/100A",221.0],["DZ47SLES 2P/125A",260.0],["DZ47SLES 3P/10A",127.0],["DZ47SLES 3P/16A",122.0],["DZ47SLES 3P/20A",122.0],["DZ47SLES 3P/25A",122.0],["DZ47SLES 3P/32A",122.0],["DZ47SLES 3P/40A",140.0],["DZ47SLES 3P/50A",149.0],["DZ47SLES 3P/63A",149.0],["DZ47SLES 3P/63A（125A）",323.0],["DZ47SLES 3P/80A",323.0],["DZ47SLES 3P/100A",312.0],["DZ47SLES 3P/125A",381.0],["DZ47SLES 3P+N/10A",135.0],["DZ47SLES 3P+N/16A",132.0],["DZ47SLES 3P+N/20A",132.0],["DZ47SLES 3P+N/25A",132.0],["DZ47SLES 3P+N/32A",132.0],["DZ47SLES 3P+N/40A",151.0],["DZ47SLES 3P+N/50A",161.0],["DZ47SLES 3P+N/63A",161.0],["DZ47SLES 3P+N/63A（125A壳架）",338.0],["DZ47SLES 3P+N/80A",338.0],["DZ47SLES 3P+N/100A",327.0],["DZ47SLES 3P+N/125A",399.0],["DZ47SLES 4P/10A",146.0],["DZ47SLES 4P/16A",143.0],["DZ47SLES 4P/20A",143.0],["DZ47SLES 4P/25A",143.0],["DZ47SLES 4P/32A",143.0],["DZ47SLES 4P/40A",183.0],["DZ47SLES 4P/50A",195.0],["DZ47SLES 4P/63A",195.0],["DZ47SLES 4P/63A（125A壳架）",419.0],["DZ47SLES 4P/80A",411.0],["DZ47SLES 4P/100A",406.0],["DZ47SLES 4P/125A",505.0]]},"交流接触器":{"正泰":[["NXC 06A",93.0],["NXC 09A",101.0],["NXC 12A",108.0],["NXC 16A",112.0],["NXC 18A",138.0],["NXC 22A",145.0],["NXC 25A",179.0],["NXC 32A",280.0],["NXC 38A",328.0],["NXC 40A",429.0],["NXC 50A",484.0],["NXC 65A",678.0],["NXC 75A",878.0],["NXC 85A",888.0],["NXC 100A",1038.0],["NXC 120A",1835.0],["NXC 160A",2048.0],["NXC 185A",2384.0],["NXC 225A",2510.0],["NXC 265A",3664.0],["NXC 330A",5182.0],["NXC 400A",5769.0],["NXC 500A",7940.0],["NXC 630A",11216.0]],"德力西":[["CJX2s 06A",89.0],["CJX2s 09A",98.0],["CJX2s 12A",105.0],["CJX2s 16A",113.0],["CJX2s 18A",148.0],["CJX2s 22A",156.0],["CJX2s 25A",201.0],["CJX2s 32A",367.0],["CJX2s 38A",403.0],["CJX2s 40A",409.0],["CJX2s 50A",461.0],["CJX2s 65A",646.0],["CJX2s 75A",836.0],["CJX2s 80A",846.0],["CJX2s 95A",989.0],["CJX2s 100A",989.0],["CJX2s 120A",1748.0],["CJX2s 160A",1862.0],["CJX2s 185A",2270.0],["CJX2s 225A",2437.0],["CJX2s 265A",3490.0],["CJX2s 330A",4935.0],["CJX2s 400A",5244.0],["CJX2s 500A",7562.0],["CJX2s 630A",10890.0]]},"热继电器":{"正泰":[["NXR 12A(0.1-16A)",82.0],["NXR 12A(0.16-0.25A)",82.0],["NXR 12A(0.25-0.4A)",82.0],["NXR 12A(0.4-0.63A)",82.0],["NXR 12A(0.63-1A)",82.0],["NXR 12A(1-1.6A)",82.0],["NXR 12A(1.25-2A)",82.0],["NXR 12A(1.6-2.5A)",82.0],["NXR 12A(2.5-4A)",82.0],["NXR 12A(4-6A)",82.0],["NXR 12A(5.5-8A)",82.0],["NXR 12A(7-10A)",82.0],["NXR 12A(9-12A)",82.0],["NXR 25A(01-0.16A)",63.0],["NXR 25A(0.16-0.25A)",63.0],["NXR 25A(0.25-0.4A)",63.0],["NXR 25A(0.4-0.63A)",63.0],["NXR 25A(0.63-1A)",63.0],["NXR 25A(1-1.6A)",63.0],["NXR 25A(1.25-2A)",63.0],["NXR 25A(1.6-2.5A)",63.0],["NXR 25A(2.5-4A)",63.0],["NXR 25A(4-6A)",63.0],["NXR 25A(5.5-8A)",63.0],["NXR 25A(7-10A)",63.0],["NXR 25A(9-13A)",71.0],["NXR 25A(12-18A)",71.0],["NXR 25A(17-25A)",71.0],["NXR 38A(23-32A)",114.0],["NXR 38A(30-38A)",114.0],["NXR 100A(23-32A)",165.0],["NXR 100A(30-40A)",165.0],["NXR 100A(37-50A)",165.0],["NXR 100A(48-65A)",165.0],["NXR 100A(55-70A)",165.0],["NXR 100A(63-80A)",165.0],["NXR 100A(80-93A)",193.0],["NXR 100A(80-100A)",193.0],["NXR 200A(75-225A)",1101.0],["NXR 630A(125-400A)",1257.0],["NXR 630A(200-630A)",1257.0]],"德力西":[["JRS1Dsp 25A(01-0.16A)",65.0],["JRS1Dsp 25A(0.16-0.25A)",65.0],["JRS1Dsp 25A(0.25-0.4A)",65.0],["JRS1Dsp 25A(0.4-0.63A)",65.0],["JRS1Dsp 25A(0.63-1A)",65.0],["JRS1Dsp 25A(1-1.6A)",65.0],["JRS1Dsp 25A(1.6-2.5A)",65.0],["JRS1Dsp 25A(2.5-4A)",65.0],["JRS1Dsp 25A(4-6A)",65.0],["JRS1Dsp 25A(5.5-8A)",65.0],["JRS1Dsp 25A(7-10A)",65.0],["JRS1Dsp 25A(9-13A)",73.0],["JRS1Dsp 25A(12-18A)",73.0],["JRS1Dsp 25A(17-25A)",73.0],["JRS1Dsp 38A(23-32A)",118.0],["JRS1Dsp 38A(30-40A)",118.0],["JRS1Dsp 93A(7-10A)",173.0],["JRS1Dsp 93A(9-13A)",173.0],["JRS1Dsp 93A(12-18A)",173.0],["JRS1Dsp 93A(17-25A)",173.0],["JRS1Dsp 93A(23-32A)",173.0],["JRS1Dsp 93A(30-40A)",173.0],["JRS1Dsp 93A(37-50A)",173.0],["JRS1Dsp 93A(48-65A)",173.0],["JRS1Dsp 93A(55-70A)",173.0],["JRS1Dsp 93A(63-80A)",173.0],["JRS1Dsp 93A(80-93A)",197.0],["JRS1Dsp 185A(48-65A)",1117.0],["JRS1Dsp 185A(55-70A)",1117.0],["JRS1Dsp 185A(63-80A)",1117.0],["JRS1Dsp 185A(75-95A)",1117.0],["JRS1Dsp 185A(90-115A)",1117.0],["JRS1Dsp 185A(105-135A)",1117.0],["JRS1Dsp 185A(120-150A)",1117.0],["JRS1Dsp 185A(130-160A)",1117.0],["JRS1Dsp 185A(150-185A)",1117.0],["JRS1Dsp 630A(145-200A)",1275.0],["JRS1Dsp 630A(180-250A)",1275.0],["JRS1Dsp 630A(230-320A)",1275.0],["JRS1Dsp 630A(290-400A)",1275.0],["JRS1Dsp 630A(350-480A)",1275.0],["JRS1Dsp 630A(460-630A)",1275.0]]},"防爆插销":{"友泰":[["单相三极 15A",60],["单相三极 25A",75],["单相三极 32A",80],["单相三极 60A",100],["三相四极 15A",65],["三相四极 25A",80],["三相四极 32A",85],["三相四极 60A",110],["三相四极 100A",150],["三相四极 150A",200],["三相四极 200A",260],["三相四极 300A",360],["三相五极 15A",70],["三相五极 25A",85],["三相五极 32A",90],["三相五极 60A",120],["三相五极 100A",160],["三相五极 150A",220],["三相五极 200A",280],["三相五极 300A",360],["多芯 16A-6P",80],["多芯 16A-10P",150],["多芯 16A-14P",170],["多芯 16A-20P",280],["多芯 16A-30P",360],["单芯 200A",150],["单芯 300A",180],["单芯 400A",240],["单芯 600A",300],["单芯 800A",360]]}};
+
+function dbBrands(name){ const d = PRICE_DB[name]; return d ? Object.keys(d) : []; }
+function dbSpecs(name, brand){
+  const d = PRICE_DB[name]; if(!d) return [];
+  const a = d[brand]; return a ? a.map(function(x){ return x[0]; }) : [];
+}
+function dbPrice(name, brand, spec){
+  const a = (PRICE_DB[name] || {})[brand]; if(!a) return null;
+  for(let i=0;i<a.length;i++){ if(a[i][0] === spec) return a[i][1]; }
+  return null;
+}
+
+function today(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+
+function boxItem(name, spec, price, qty){
+  return { name:name, spec:spec, brand:'—', unit:'台', qty:qty == null ? 1 : qty, price:price };
+}
+function partItem(name, spec, brand, unit, qty, price){
+  return { name:name, spec:spec, brand:brand, unit:unit, qty:qty, price:price };
+}
+
+function defaultState(){
+  return {
+    meta:{
+      company:'浙江御恒电气有限公司',
+      no:'FB-' + today().replace(/-/g,'') + '-001',
+      date:today(),
+      valid:'30 天',
+      slogan:'御恒防爆 · 安全可靠',
+      company2:'浙江御恒电气有限公司'
+    },
+    groups: [],
+    hideSign:false, hideCustomer:false, taxRate:0.13, optVersion:4, showDiscount:true,
+    addonShell:55, addonMini:15,
+    options: cloneOptions()
+  };
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.groups)) return null;
+    const d = cloneOptions();
+    if(s.showDiscount === undefined) s.showDiscount = true;
+    if(s.hideCustomer === undefined) s.hideCustomer = false;
+    if(s.addonShell === undefined) s.addonShell = 55;
+    if(s.addonMini === undefined) s.addonMini = 15;
+    s.options = s.options || {};
+    ['box','part','ex','brand'].forEach(function(k){
+      if(!Array.isArray(s.options[k]) || !s.options[k].length) s.options[k] = d[k];
+    });
+    /* 一次性迁移：把“漏电断路器”挪到“微型断路器”下面 */
+    if(!s.optVersion){
+      const arr = s.options.part;
+      const i = arr.indexOf('漏电断路器');
+      if(i > -1) arr.splice(i, 1);
+      const j = arr.indexOf('微型断路器');
+      if(j > -1) arr.splice(j + 1, 0, '漏电断路器');
+      else if(i > -1) arr.push('漏电断路器');
+      s.optVersion = 2;
+    }
+    if(!s.optVersion || s.optVersion < 3){
+      const pp = s.options.part;
+      const k = pp.indexOf('漏电断路器');
+      if(k > -1) pp[k] = '微型漏电断路器';
+      if(pp.indexOf('塑壳漏电断路器') === -1){
+        const jj = pp.indexOf('微型断路器');
+        pp.splice(jj > -1 ? jj + 1 : 0, 0, '塑壳漏电断路器');
+      }
+      s.optVersion = 3;
+    }
+    if(!s.optVersion || s.optVersion < 4){
+      const b = s.options.brand;
+      if(b.indexOf('友泰') === -1) b.push('友泰');
+      s.optVersion = 4;
+    }
+    return s;
+  }catch(e){ return null; }
+}
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }, 300);
+}
+
+function nextQuoteNo(){
+  const d = today().replace(/-/g, '');
+  let seq = 1;
+  try{
+    const last = JSON.parse(localStorage.getItem('ex-quote-seq') || 'null');
+    if(last && last.d === d) seq = last.n + 1;
+    localStorage.setItem('ex-quote-seq', JSON.stringify({ d: d, n: seq }));
+  }catch(e){}
+  return 'FB-' + d + '-' + String(seq).padStart(3, '0');
+}
+
+function startBlankQuote(){
+  state.meta.no = nextQuoteNo();
+  state.meta.date = today();
+  state.meta.valid = '30 天';
+  state.meta.customer = '';
+  state.meta.project = '';
+  state.meta.contact = '';
+  state.meta.phone = '';
+  state.groups = [];
+}
+
+let state = load() || defaultState();
+startBlankQuote();
+
+/* ============================================================
+   工具
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const fmt = n => (Math.round(n*100)/100).toLocaleString('zh-CN',{minimumFractionDigits:2, maximumFractionDigits:2});
+
+function rmbUpper(n){
+  if(!isFinite(n) || Math.round(n*100) === 0) return '人民币零元整';
+  const neg = n < 0;
+  n = Math.abs(Math.round(n*100)/100);
+  const digit = ['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'];
+  const unit1 = ['','拾','佰','仟'];
+  const unit2 = ['','万','亿','万亿'];
+  let intPart = Math.floor(n);
+  let decPart = Math.round((n - intPart) * 100);
+  let s = '';
+  if(intPart === 0) s = '零';
+  else{
+    const gs = [];
+    while(intPart > 0){ gs.push(intPart % 10000); intPart = Math.floor(intPart / 10000); }
+    for(let g = gs.length - 1; g >= 0; g--){
+      const v = gs[g];
+      let str = '', zero = false;
+      for(let i = 3; i >= 0; i--){
+        const d = Math.floor(v / Math.pow(10, i)) % 10;
+        if(d === 0){ zero = true; }
+        else{
+          if(zero && str) str += '零';
+          str += digit[d] + unit1[i];
+          zero = false;
+        }
+      }
+      if(str) s += str + unit2[g];
+      else if(s && g > 0) s += '零';
+    }
+  }
+  s = s.replace(/零+/g,'零').replace(/零$/,'');
+  let out = '人民币' + s + '元';
+  if(decPart === 0) out += '整';
+  else{
+    const jiao = Math.floor(decPart/10), fen = decPart % 10;
+    if(jiao) out += digit[jiao] + '角';
+    if(fen) out += (jiao ? '' : '零') + digit[fen] + '分';
+    else out += '整';
+  }
+  if(neg) out = '负' + out;
+  return out;
+}
+
+/* ============================================================
+   渲染
+   ============================================================ */
+const wrap = $('#groups');
+
+function metaInputs(){
+  document.querySelectorAll('[data-meta]').forEach(el=>{
+    const k = el.dataset.meta;
+    if(el.tagName === 'INPUT') el.value = state.meta[k] || '';
+    else el.textContent = state.meta[k] || '';
+  });
+  $('#footNo').textContent = state.meta.no || '';
+}
+
+function textCell(tr, item, field, ph, onChange){
+  const td = document.createElement('td');
+  td.className = 'txt';
+  const div = document.createElement('div');
+  div.className = 'ce';
+  div.contentEditable = 'true';
+  div.dataset.ph = ph;
+  div.textContent = item[field] != null ? item[field] : '';
+  div.addEventListener('input', ()=>{ item[field] = div.textContent.trim(); if(onChange) onChange(); save(); });
+  div.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); div.blur(); } });
+  td.appendChild(div);
+  tr.appendChild(td);
+}
+
+function numberCell(tr, item, field, step){
+  const td = document.createElement('td');
+  td.className = 'num';
+  const inp = document.createElement('input');
+  inp.className = 'ci';
+  inp.type = 'number';
+  inp.min = '0';
+  inp.step = String(step);
+  inp.value = item[field] != null ? item[field] : '';
+  inp.addEventListener('input', ()=>{ item[field] = num(inp.value); if(field === 'price') item.priceManual = true; recalc(); save(); });
+  td.appendChild(inp);
+  tr.appendChild(td);
+  return inp;
+}
+
+function buildCombo(item, field, options, ph, cls, wide, onSelect){
+  const box = document.createElement('div');
+  box.className = 'combo';
+
+  const inp = document.createElement('input');
+  inp.className = cls || 'combo-inp';
+  inp.type = 'text';
+  inp.placeholder = ph;
+  inp.value = item[field] || '';
+  inp.autocomplete = 'off';
+
+  const btn = document.createElement('button');
+  btn.className = 'combo-btn';
+  btn.type = 'button';
+  btn.tabIndex = -1;
+
+  const list = document.createElement('ul');
+  list.className = 'combo-list' + (wide ? ' wide' : '');
+
+  function open(filter){
+    list.innerHTML = '';
+    const src = (typeof options === 'function') ? (options() || []) : options;
+    const q = inp.value.trim();
+    const opts = (filter && q) ? src.filter(o => o.indexOf(q) > -1) : src;
+    (opts.length ? opts : src).forEach(o=>{
+      const li = document.createElement('li');
+      li.textContent = o;
+      li.addEventListener('mousedown', ev=>{
+        ev.preventDefault();
+        inp.value = o;
+        item[field] = o;
+        close(); save();
+        if(onSelect) onSelect(o);
+      });
+      list.appendChild(li);
+    });
+    list.classList.add('open');
+    const grp = box.closest('.grp');
+    if(grp) grp.style.zIndex = 60;
+  }
+  function close(){
+    list.classList.remove('open');
+    const grp = box.closest('.grp');
+    if(grp) grp.style.zIndex = '';
+  }
+
+  inp.addEventListener('focus', ()=>open(false));
+  inp.addEventListener('click', ()=>open(false));
+  inp.addEventListener('input', ()=>{ item[field] = inp.value; open(true); save(); });
+  inp.addEventListener('keydown', e=>{
+    if(e.key === 'Escape'){ close(); inp.blur(); }
+    if(e.key === 'Enter'){ e.preventDefault(); close(); inp.blur(); }
+  });
+  inp.addEventListener('blur', ()=> setTimeout(close, 120));
+  btn.addEventListener('mousedown', e=>{
+    e.preventDefault();
+    if(list.classList.contains('open')) close();
+    else { inp.focus(); }
+  });
+
+  box.appendChild(inp);
+  box.appendChild(btn);
+  box.appendChild(list);
+  box.__input = inp;
+  return box;
+}
+
+function comboCell(tr, item, field, options, ph, onSelect){
+  const td = document.createElement('td');
+  td.className = 'txt';
+  const box = buildCombo(item, field, options, ph, undefined, undefined, onSelect);
+  td.appendChild(box);
+  tr.appendChild(td);
+  return box.__input;
+}
+
+/* 箱体按表面积计价：碳钢 650 元/㎡，不锈钢 1350 元/㎡；其余材质手动填写 */
+const DISC_OPTIONS = ['200','180','150','140','130','120','110','100','95','90','85','80','75','70','65','60','55','50','45','40','35','30','25','20','15','10'];
+
+function discOf(it){
+  const v = (it && it.disc !== undefined && it.disc !== null && it.disc !== '') ? num(it.disc) : 100;
+  return Math.max(0, v);
+}
+function effUnit(it){
+  const p = num(it.price), d = discOf(it);
+  const nm = String((it && it.name) || '');
+  let add = 0;
+  if(p > 0){
+    if(nm.indexOf('塑壳') > -1) add = num(state.addonShell);
+    else if(nm.indexOf('微型') > -1) add = num(state.addonMini);
+  }
+  return Math.round((p * d / 100 + add) * 100) / 100;
+}
+
+function lineAmount(it){
+  return Math.round(num(it.qty) * effUnit(it) * 100) / 100;
+}
+
+function boxRate(name){
+  const n = String(name || '');
+  if(n.indexOf('碳钢') > -1) return 650;
+  if(n.indexOf('不锈钢') > -1) return 1350;
+  return 0;
+}
+
+/* 只取外箱尺寸：优先匹配“外箱/外形/外尺寸”后面的那组，否则取第一组；内胆、隔板等一律忽略 */
+function parseDims(text){
+  const s = String(text || '');
+  const pat = '(\\d+(?:\\.\\d+)?)\\s*[*xX×]\\s*(\\d+(?:\\.\\d+)?)\\s*[*xX×]\\s*(\\d+(?:\\.\\d+)?)';
+  let m = s.match(new RegExp('(?:外箱|外形|外尺寸|外壳)[^\\d]{0,6}' + pat));
+  if(!m) m = s.match(new RegExp(pat));
+  if(!m) return null;
+  return { l: parseFloat(m[1]), w: parseFloat(m[2]), h: parseFloat(m[3]) };
+}
+
+function calcArea(g, item){
+  const it = item || (g.items && g.items[0]);
+  const d = parseDims(it && it.spec);
+  if(d && d.l > 0 && d.w > 0 && d.h > 0){
+    return Math.round(2 * (d.l*d.w + d.l*d.h + d.w*d.h) / 1e6 * 1000) / 1000;
+  }
+  const dd = g.dims || {};
+  const l = num(dd.l), w = num(dd.w), h = num(dd.h);
+  if(l > 0 && w > 0 && h > 0){
+    return Math.round(2 * (l*w + l*h + w*h) / 1e6 * 1000) / 1000;
+  }
+  return num(g.area) || 0;
+}
+
+function applyBoxPricing(sec, group, force){
+  if(!sec || !group || !group.items || !group.items.length) return;
+  const tr = sec.querySelector('tbody tr');
+  if(!tr) return;
+  const item = group.items[0];
+  const inp = tr.__price;
+  if(!inp) return;
+  const override = num(group.rateOverride);
+  const rate = override > 0 ? override : boxRate(item.name);
+  const area = calcArea(group, item);
+
+  inp.readOnly = false;
+  inp.tabIndex = 0;
+
+  if(rate > 0 && area > 0){
+    if(force || !item.priceManual){
+      item.price = Math.round(area * rate * 100) / 100;
+      inp.value = item.price;
+      item.priceManual = false;
+    }
+    inp.title = '按外箱 ' + area + ' ㎡ × ' + rate + ' 元/㎡ 自动计算，可直接改';
+  }else{
+    inp.title = '手动填写单价';
+  }
+  recalc();
+}
+/* 名称 → 品牌 → 型号规格 → 单价 的联动 */
+function defaultUnit(name){
+  return String(name || '') === '防爆插销' ? '套' : '只';
+}
+
+function applyDefaultUnit(tr, item){
+  const u = defaultUnit(item.name);
+  if(!u) return;
+  item.unit = u;
+  if(tr.__unit) tr.__unit.textContent = u;
+}
+
+function onPickName(tr, item, value){
+  const brands = dbBrands(value);
+  item.spec = '';
+  item.price = 0;
+  item.priceManual = false;
+  if(brands.length === 1){
+    item.brand = brands[0];
+  }else if(brands.length > 1 && brands.indexOf(item.brand) === -1){
+    item.brand = '';
+  }
+  applyDefaultUnit(tr, item);
+  if(tr.__brand) tr.__brand.value = item.brand || '';
+  if(tr.__spec) tr.__spec.value = '';
+  if(tr.__price) tr.__price.value = '';
+  recalc(); save();
+}
+
+function onPickBrand(tr, item, value){
+  if(!dbBrands(item.name).length) return;
+  item.spec = '';
+  item.price = 0;
+  item.priceManual = false;
+  if(tr.__spec) tr.__spec.value = '';
+  if(tr.__price) tr.__price.value = '';
+  recalc(); save();
+}
+
+function onPickSpec(tr, item, value){
+  const p = dbPrice(item.name, item.brand, value);
+  if(p === null || p === undefined) return;
+  item.price = p;
+  item.priceManual = false;
+  applyDefaultUnit(tr, item);
+  if(tr.__price) tr.__price.value = p;
+  recalc(); save();
+}
+
+function discCell(tr, item){
+  const td = document.createElement('td');
+  td.className = 'num disc-cell disc-col';
+  const box = buildCombo(item, 'disc', DISC_OPTIONS, '100', 'disc-inp', true, function(v){
+    item.disc = num(v);
+    recalc(); save();
+  });
+  const inp = box.__input;
+  inp.value = String(discOf(item));
+  inp.addEventListener('input', function(){ recalc(); });
+  inp.addEventListener('blur', function(){
+    let v = inp.value.trim() === '' ? 100 : num(inp.value);
+    v = Math.max(0, v);
+    item.disc = v;
+    inp.value = String(v);
+    recalc(); save();
+  });
+  td.appendChild(box);
+  tr.appendChild(td);
+}
+
+function buildRow(group, item, i, sec){
+  const tr = document.createElement('tr');
+
+  // 左侧 ＋（第 1 行不显示）
+  const tdL = document.createElement('td');
+  tdL.className = 'act-l print-hide';
+  const plus = document.createElement('button');
+  plus.className = 'rowbtn' + (i === 0 ? ' hidden' : '');
+  plus.textContent = '+';
+  plus.title = '在此行前插入一行';
+  plus.addEventListener('click', ()=>{
+    const idx = group.items.indexOf(item);
+    group.items.splice(idx, 0, partItem('', '', '', '只', 1, 0));
+    rebuild(sec, group, idx);
+  });
+  tdL.appendChild(plus);
+  tr.appendChild(tdL);
+
+  const tdIdx = document.createElement('td');
+  tdIdx.className = 'idx';
+  tr.appendChild(tdIdx);
+
+  const nameInp = comboCell(tr, item, 'name', i === 0 ? state.options.box : state.options.part,
+            i === 0 ? '选择或输入箱体材质' : '选择或输入元器件',
+            i === 0 ? null : function(v){ onPickName(tr, item, v); });
+  if(i === 0){
+    const sync = ()=>applyBoxPricing(sec, group, true);
+    nameInp.addEventListener('input', sync);
+    nameInp.addEventListener('blur', sync);
+    nameInp.addEventListener('change', sync);
+  }
+
+  if(i === 0){
+    textCell(tr, item, 'spec', '型号/规格 或 800*600*300',
+             function(){ applyBoxPricing(sec, group, true); });
+    const tdSpec = tr.children[3];
+    tdSpec.classList.add('specbox');
+    const calcBtn = document.createElement('button');
+    calcBtn.type = 'button';
+    calcBtn.className = 'calc-btn no-print';
+    calcBtn.textContent = '计算';
+    calcBtn.title = '打开箱体面积计算器';
+    calcBtn.addEventListener('click', function(){ openCalc(sec, group); });
+    tdSpec.appendChild(calcBtn);
+  }else{
+    tr.__spec = comboCell(tr, item, 'spec',
+                          function(){ return dbSpecs(item.name, item.brand); },
+                          '型号 / 规格',
+                          function(v){ onPickSpec(tr, item, v); });
+  }
+
+  tr.__brand = comboCell(tr, item, 'brand', state.options.brand, '品牌',
+                         i === 0 ? null : function(v){ onPickBrand(tr, item, v); });
+
+  const tdUnit = document.createElement('td');
+  tdUnit.className = 'txt';
+  const unitDiv = document.createElement('div');
+  unitDiv.className = 'ce';
+  unitDiv.contentEditable = 'true';
+  unitDiv.style.textAlign = 'center';
+  unitDiv.dataset.ph = '台';
+  unitDiv.textContent = item.unit || '';
+  unitDiv.addEventListener('input', ()=>{ item.unit = unitDiv.textContent.trim(); save(); });
+  tdUnit.appendChild(unitDiv);
+  tr.appendChild(tdUnit);
+  tr.__unit = unitDiv;
+
+  numberCell(tr, item, 'qty', 1);
+  tr.__price = numberCell(tr, item, 'price', 0.01);
+  if(tr.__price && tr.__price.parentElement) tr.__price.parentElement.classList.add('price-col');
+
+  if(state.showDiscount) discCell(tr, item);
+
+  const tdEff = document.createElement('td');
+  tdEff.className = 'money eff';
+  tr.__eff = tdEff;
+  tr.appendChild(tdEff);
+
+  const tdAmt = document.createElement('td');
+  tdAmt.className = 'money amt';
+  tr.__amt = tdAmt;
+  tdAmt.textContent = fmt(lineAmount(item));
+  tr.appendChild(tdAmt);
+
+  // 右侧 −（第 1、2 行不允许删除）
+  const tdR = document.createElement('td');
+  tdR.className = 'act-r print-hide';
+  const minus = document.createElement('button');
+  minus.className = 'rowbtn minus' + (i < 2 ? ' hidden' : '');
+  minus.textContent = '−';
+  minus.title = '删除此行';
+  minus.addEventListener('click', ()=>{
+    const idx = group.items.indexOf(item);
+    group.items.splice(idx, 1);
+    rebuild(sec, group, Math.max(idx - 1, 0));
+  });
+  tdR.appendChild(minus);
+  tr.appendChild(tdR);
+
+  return tr;
+}
+
+function rebuild(sec, group, focusIndex){
+  const tbody = sec.querySelector('tbody');
+  tbody.innerHTML = '';
+  group.items.forEach((it, i)=> tbody.appendChild(buildRow(group, it, i, sec)));
+  renumber(); recalc(); save();
+  if(focusIndex != null){
+    const tr = tbody.children[focusIndex];
+    if(tr){ const inp = tr.querySelector('.name-inp'); if(inp) inp.focus(); }
+  }
+}
+
+function applyEx(wrapEl, comboEl, btnEl, group){
+  const hidden = !!group.exHidden;
+  wrapEl.classList.toggle('off', hidden);
+  comboEl.style.display = hidden ? 'none' : '';
+  btnEl.textContent = hidden ? '显示' : '隐藏';
+}
+
+function buildGroup(group, gi){
+  const sec = document.createElement('div');
+  sec.className = 'grp';
+  sec.dataset.gi = gi;
+
+  const head = document.createElement('div');
+  head.className = 'grp-head';
+
+  const main = document.createElement('div');
+  main.className = 'head-main';
+
+  const no = document.createElement('span');
+  no.className = 'grp-no';
+  main.appendChild(no);
+
+  const title = document.createElement('input');
+  title.className = 'grp-title';
+  title.value = group.title || '';
+  title.placeholder = '防爆配电箱';
+  title.addEventListener('input', ()=>{ group.title = title.value; save(); });
+  main.appendChild(title);
+
+  const exWrap = document.createElement('span');
+  exWrap.className = 'ex-wrap';
+  const exCombo = buildCombo(group, 'ex', state.options.ex, '防爆标志', 'grp-ex', true);
+  const exOff = document.createElement('span');
+  exOff.className = 'ex-off';
+  exOff.textContent = '防爆标志已隐藏';
+  const exToggle = document.createElement('button');
+  exToggle.className = 'ex-toggle no-print';
+  exToggle.type = 'button';
+  exToggle.title = '隐藏 / 显示防爆标志';
+  exToggle.addEventListener('click', ()=>{
+    group.exHidden = !group.exHidden;
+    applyEx(exWrap, exCombo, exToggle, group);
+    save();
+  });
+  exWrap.appendChild(exCombo);
+  exWrap.appendChild(exOff);
+  exWrap.appendChild(exToggle);
+  main.appendChild(exWrap);
+  applyEx(exWrap, exCombo, exToggle, group);
+
+  const qtyBox = document.createElement('span');
+  qtyBox.className = 'grp-qty';
+  qtyBox.appendChild(document.createTextNode('数量'));
+  const qtyInp = document.createElement('input');
+  qtyInp.type = 'number'; qtyInp.min = '1'; qtyInp.step = '1';
+  qtyInp.value = group.qty != null ? group.qty : 1;
+  qtyInp.addEventListener('input', ()=>{ group.qty = num(qtyInp.value); recalc(); save(); });
+  qtyBox.appendChild(qtyInp);
+  qtyBox.appendChild(document.createTextNode('台'));
+  main.appendChild(qtyBox);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'mini del no-print';
+  delBtn.textContent = '✕';
+  delBtn.title = '删除整台配电箱';
+  delBtn.addEventListener('click', ()=>{
+    if(!confirm('删除这台配电箱及其全部明细？')) return;
+    const i = state.groups.indexOf(group);
+    if(i > -1) state.groups.splice(i,1);
+    sec.remove(); renumber(); recalc(); save();
+  });
+  main.appendChild(delBtn);
+  sec.__delBtn = delBtn;
+
+  head.appendChild(main);
+  sec.appendChild(head);
+
+  const table = document.createElement('table');
+  table.className = 'items';
+  const showDisc = !!state.showDiscount;
+  const widths = showDisc ? [4,4,15,19,8,5,6,7,7,10,10,5] : [4,4,15,20,9,5,6,9,12,11,5];
+  const colgroup = document.createElement('colgroup');
+  widths.forEach((w, ci)=>{
+    const c = document.createElement('col');
+    if(ci === 0) c.className = 'c-l';
+    if(ci === widths.length - 1) c.className = 'c-r';
+    if(showDisc && ci === 8) c.className = 'c-d';
+    if(ci === 7) c.className = 'c-p';
+    c.style.width = w + '%';
+    colgroup.appendChild(c);
+  });
+  table.appendChild(colgroup);
+
+  const thead = document.createElement('thead');
+  const htr = document.createElement('tr');
+  const heads = ['', '序号', '名称', '型号 / 规格', '品牌', '单位', '数量', '单价'];
+  if(showDisc) heads.push('折扣(%)');
+  heads.push('单价（元）', '金额(元)', '');
+  heads.forEach((h, i)=>{
+    const th = document.createElement('th');
+    th.textContent = h;
+    if(h === '折扣(%)') th.className = 'disc-col';
+    if(h === '单价') th.className = 'price-col';
+    if(i === 0 || i === heads.length - 1) th.className = 'print-hide';
+    htr.appendChild(th);
+  });
+  thead.appendChild(htr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  group.items.forEach((it, i)=> tbody.appendChild(buildRow(group, it, i, sec)));
+  table.appendChild(tbody);
+  const tblWrap = document.createElement('div');
+  tblWrap.className = 'tbl-wrap';
+  tblWrap.appendChild(table);
+  sec.appendChild(tblWrap);
+
+  const foot = document.createElement('div');
+  foot.className = 'grp-foot';
+  const single = document.createElement('span');
+  const eqs = document.createElement('span');
+  eqs.className = 'eq';
+  const total = document.createElement('span');
+  const tax = document.createElement('span');
+  tax.className = 'grp-tax';
+  foot.appendChild(single);
+  foot.appendChild(eqs);
+  foot.appendChild(total);
+  foot.appendChild(tax);
+  sec.appendChild(foot);
+
+  applyBoxPricing(sec, group);
+  return sec;
+}
+
+function renderAll(){
+  wrap.innerHTML = '';
+  if(!state.groups.length){
+    const hint = document.createElement('div');
+    hint.className = 'empty-hint';
+    hint.textContent = '还没有配电箱，点击左上角「＋ 添加配电箱」开始报价';
+    wrap.appendChild(hint);
+    return;
+  }
+  state.groups.forEach((g, i)=> wrap.appendChild(buildGroup(g, i)));
+}
+
+function renumber(){
+  [...wrap.querySelectorAll('.grp')].forEach((sec, gi)=>{
+    sec.dataset.gi = gi;
+    const no = sec.querySelector('.grp-no');
+    if(no) no.textContent = String(gi + 1).padStart(2, '0');
+    if(sec.__delBtn) sec.__delBtn.style.display = gi === 0 ? 'none' : '';
+    [...sec.querySelectorAll('tbody tr')].forEach((tr, ii)=>{
+      tr.children[1].textContent = ii + 1;
+    });
+  });
+}
+
+function recalc(){
+  let sub = 0;
+  [...wrap.querySelectorAll('.grp')].forEach(sec=>{
+    const g = state.groups[Number(sec.dataset.gi)];
+    if(!g) return;
+
+    let single = 0;
+    g.items.forEach(it => { single += lineAmount(it); });
+    const qty = Math.max(num(g.qty), 0);
+    const total = single * qty;
+    sub += total;
+
+    const rows = sec.querySelectorAll('tbody tr');
+    g.items.forEach((it, i)=>{
+      const tr = rows[i];
+      if(!tr) return;
+      if(tr.__eff) tr.__eff.textContent = fmt(effUnit(it));
+      if(tr.__amt) tr.__amt.textContent = fmt(lineAmount(it));
+    });
+
+    const foot = sec.querySelector('.grp-foot');
+    foot.children[0].innerHTML = '单台合计 <b>¥ ' + fmt(single) + '</b>';
+    foot.children[1].textContent = ' × ' + qty + ' 台 = ';
+    foot.children[2].innerHTML = '<b>¥ ' + fmt(total) + '</b>';
+    foot.children[3].textContent = ' 含税 ¥ ' + fmt(total * (1 + num(state.taxRate)));
+  });
+
+  const disc = 0;
+  const base = sub;
+  const tax = base * num(state.taxRate);
+  const grand = base + tax;
+
+  $('#subTotal').textContent = fmt(sub);
+  $('#taxAmt').textContent = fmt(tax);
+  $('#grandTotal').textContent = '¥ ' + fmt(grand);
+  $('#upperText').textContent = rmbUpper(grand);
+  return { sub, disc, base, tax, grand };
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+function customerEmpty(){
+  const ks = ['customer','project','contact','phone'];
+  for(let i=0;i<ks.length;i++){
+    if(String(state.meta[ks[i]] || '').trim()) return false;
+  }
+  return true;
+}
+
+function applyCust(){
+  const w = document.getElementById('custWrap');
+  if(!w) return;
+  w.classList.toggle('off', !!state.hideCustomer);
+  const b = document.getElementById('btnCust');
+  if(b) b.textContent = state.hideCustomer ? '显示' : '隐藏客户信息';
+}
+
+function applyDiscBtn(){
+  const b = document.getElementById('btnDisc');
+  if(b) b.textContent = state.showDiscount ? '隐藏折扣列' : '显示折扣列';
+}
+
+function applySign(){
+  const w = $('#signWrap');
+  if(!w) return;
+  w.classList.toggle('off', !!state.hideSign);
+  const b = $('#btnSign');
+  if(b) b.textContent = state.hideSign ? '显示签章' : '隐藏签章';
+}
+
+/* ============================================================
+   选项管理
+   ============================================================ */
+const OPT_LISTS = { box:'optListBox', part:'optListPart', ex:'optListEx', brand:'optListBrand' };
+
+function renderOpts(){
+  Object.keys(OPT_LISTS).forEach(function(key){
+    const ul = document.getElementById(OPT_LISTS[key]);
+    if(!ul) return;
+    ul.innerHTML = '';
+    const arr = state.options[key];
+    arr.forEach(function(val, i){
+      const li = document.createElement('li');
+
+      const up = document.createElement('button');
+      up.type = 'button'; up.className = 'opt-btn'; up.textContent = '↑';
+      up.disabled = i === 0;
+      up.addEventListener('click', function(){ moveOpt(key, i, -1); });
+
+      const dn = document.createElement('button');
+      dn.type = 'button'; dn.className = 'opt-btn'; dn.textContent = '↓';
+      dn.disabled = i === arr.length - 1;
+      dn.addEventListener('click', function(){ moveOpt(key, i, 1); });
+
+      const inp = document.createElement('input');
+      inp.value = val;
+      inp.addEventListener('input', function(){ arr[i] = inp.value; save(); });
+
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'opt-btn del'; del.textContent = '✕';
+      del.title = '删除';
+      del.addEventListener('click', function(){
+        arr.splice(i, 1); save(); renderOpts();
+      });
+
+      li.appendChild(up); li.appendChild(dn); li.appendChild(inp); li.appendChild(del);
+      ul.appendChild(li);
+    });
+  });
+}
+
+function moveOpt(key, i, d){
+  const a = state.options[key];
+  const j = i + d;
+  if(j < 0 || j >= a.length) return;
+  const t = a[i]; a[i] = a[j]; a[j] = t;
+  save(); renderOpts();
+}
+
+function addOpt(key, inputId){
+  const inp = document.getElementById(inputId);
+  if(!inp) return;
+  const v = inp.value.trim();
+  if(!v) return;
+  if(state.options[key].indexOf(v) > -1){ inp.value = ''; return; }
+  state.options[key].push(v);
+  inp.value = '';
+  save(); renderOpts();
+}
+
+function wireAddon(){
+  const inputs = document.querySelectorAll('input[data-addon]');
+  for(let i=0;i<inputs.length;i++){
+    const inp = inputs[i];
+    const key = inp.getAttribute('data-addon');
+    inp.value = state[key];
+    inp.addEventListener('input', function(){
+      state[key] = num(inp.value);
+      const same = document.querySelectorAll('input[data-addon="' + key + '"]');
+      for(let j=0;j<same.length;j++){ if(same[j] !== inp) same[j].value = inp.value; }
+      recalc(); save();
+    });
+  }
+}
+
+function initOpts(){
+  const modal = document.getElementById('optModal');
+  const open = function(){
+    renderOpts();
+    const ins = document.querySelectorAll('input[data-addon]');
+    for(let i=0;i<ins.length;i++){
+      const k = ins[i].getAttribute('data-addon');
+      ins[i].value = state[k];
+    }
+    modal.classList.add('open');
+  };
+  const close = function(){ modal.classList.remove('open'); };
+
+  document.getElementById('btnOpts').addEventListener('click', open);
+  document.getElementById('optClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+
+  wireAddon();
+
+  Array.prototype.forEach.call(document.querySelectorAll('.opt-add button'), function(b){
+    b.addEventListener('click', function(){
+      addOpt(b.getAttribute('data-key'), b.previousElementSibling.id);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.opt-add input'), function(inp){
+    inp.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        const btn = inp.parentElement.querySelector('button');
+        addOpt(btn.getAttribute('data-key'), inp.id);
+      }
+    });
+  });
+}
+
+let calcCtx = null;
+let calcUnit = 'mm';
+
+function setCalcUnit(u){
+  calcUnit = u;
+  const btns = document.querySelectorAll('#calcModal .calc-unit button');
+  for(let i=0;i<btns.length;i++){
+    btns[i].classList.toggle('on', btns[i].getAttribute('data-unit') === u);
+  }
+  const hint = document.getElementById('calcUnitHint');
+  if(hint) hint.textContent = u === 'cm' ? '厘米（cm）' : '毫米（mm）';
+}
+
+function openCalc(sec, group){
+  calcCtx = { sec: sec, group: group };
+  const item = (group.items && group.items[0]) || {};
+  const d = parseDims(item.spec) || { l:0, w:0, h:0 };
+  document.getElementById('calcL').value = d.l || '';
+  document.getElementById('calcW').value = d.w || '';
+  document.getElementById('calcH').value = d.h || '';
+  setCalcUnit('mm');
+
+  const area = calcArea(group, item);
+  let rate = num(group.rateOverride) || boxRate(item.name) || 0;
+  if(!rate && area > 0) rate = Math.round(num(item.price) / area * 100) / 100;
+  document.getElementById('calcRate').value = rate || '';
+
+  calcUpdate();
+  document.getElementById('calcModal').classList.add('open');
+  setTimeout(function(){ document.getElementById('calcL').focus(); }, 50);
+}
+
+function calcValues(){
+  const L = num(document.getElementById('calcL').value);
+  const W = num(document.getElementById('calcW').value);
+  const H = num(document.getElementById('calcH').value);
+  const k = calcUnit === 'cm' ? 0.01 : 0.001;
+  const l = L*k, w = W*k, h = H*k;
+  const a1 = 2*l*h, a2 = 2*w*h, a3 = 2*l*w;
+  const area = a1 + a2 + a3;
+  const vol = l*w*h*1000;
+  const rate = num(document.getElementById('calcRate').value);
+  return { L:L, W:W, H:H, l:l, w:w, h:h, a1:a1, a2:a2, a3:a3,
+           area:area, vol:vol, rate:rate, amount:area*rate };
+}
+
+function calcUpdate(){
+  const v = calcValues();
+  const show = function(n){ return n > 0 ? n.toFixed(2) : '—'; };
+  document.getElementById('calcArea').textContent = show(v.area);
+  document.getElementById('calcRateOut').textContent = v.rate > 0 ? fmt(v.rate) : '—';
+  document.getElementById('calcAmount').textContent = (v.area > 0 && v.rate > 0) ? fmt(v.amount) : '—';
+  document.getElementById('calcFace1').textContent = show(v.a1);
+  document.getElementById('calcFace2').textContent = show(v.a2);
+  document.getElementById('calcFace3').textContent = show(v.a3);
+  document.getElementById('calcVol').textContent = (v.L > 0 && v.W > 0 && v.H > 0) ? v.vol.toFixed(1) : '—';
+}
+
+function calcApply(){
+  if(!calcCtx) return;
+  const sec = calcCtx.sec, group = calcCtx.group;
+  const v = calcValues();
+  if(!(v.L > 0 && v.W > 0 && v.H > 0)){ alert('请先填写长、宽、高'); return; }
+
+  const item = group.items[0];
+  const L = Math.round(v.l*1000), W = Math.round(v.w*1000), H = Math.round(v.h*1000);
+  const dimText = L + '*' + W + '*' + H;
+
+  const plain = /\d+(?:\.\d+)?\s*[*xX×]\s*\d+(?:\.\d+)?\s*[*xX×]\s*\d+(?:\.\d+)?/;
+  const pref = /(?:外箱|外形|外尺寸|外壳)[^\d]{0,6}\d+(?:\.\d+)?\s*[*xX×]\s*\d+(?:\.\d+)?\s*[*xX×]\s*\d+(?:\.\d+)?/;
+  let spec = String(item.spec || '');
+  if(pref.test(spec)){
+    spec = spec.replace(pref, function(m){ return m.replace(plain, dimText); });
+  }else if(plain.test(spec)){
+    spec = spec.replace(plain, dimText);
+  }else{
+    spec = (dimText + ' ' + spec).trim();
+  }
+
+  item.spec = spec;
+  item.priceManual = false;
+  group.rateOverride = v.rate > 0 ? v.rate : 0;
+
+  const tr = sec.querySelector('tbody tr');
+  if(tr){
+    const ce = tr.children[3] ? tr.children[3].querySelector('.ce') : null;
+    if(ce) ce.textContent = spec;
+  }
+
+  applyBoxPricing(sec, group, true);
+  save();
+  document.getElementById('calcModal').classList.remove('open');
+}
+
+function initCalc(){
+  const modal = document.getElementById('calcModal');
+  if(!modal) return;
+  const close = function(){ modal.classList.remove('open'); };
+  document.getElementById('calcClose').addEventListener('click', close);
+  document.getElementById('calcCancel').addEventListener('click', close);
+  document.getElementById('calcApply').addEventListener('click', calcApply);
+  modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
+
+  ['calcL','calcW','calcH','calcRate'].forEach(function(id){
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', calcUpdate);
+  });
+  const btns = document.querySelectorAll('#calcModal .calc-unit button');
+  for(let i=0;i<btns.length;i++){
+    btns[i].addEventListener('click', function(){
+      setCalcUnit(btns[i].getAttribute('data-unit'));
+      calcUpdate();
+    });
+  }
+}
+
+function init(){
+  metaInputs();
+  renderAll();
+  renumber();
+  const taxEl = $('#taxRate');
+  if(taxEl) taxEl.value = +(num(state.taxRate) * 100).toFixed(2);
+  recalc();
+
+  document.querySelectorAll('[data-meta]').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      state.meta[el.dataset.meta] = el.tagName === 'INPUT' ? el.value : el.textContent;
+      if(el.dataset.meta === 'no') $('#footNo').textContent = el.value;
+      save();
+    });
+    el.addEventListener('blur', save);
+  });
+
+  if(taxEl) taxEl.addEventListener('input', e=>{ state.taxRate = num(e.target.value) / 100; recalc(); save(); });
+
+  applySign();
+  $('#btnSign').addEventListener('click', ()=>{
+    state.hideSign = !state.hideSign;
+    applySign(); save();
+  });
+
+  $('#btnAddGroup').addEventListener('click', ()=>{
+    const g = {
+      title:'防爆配电箱', ex:'Ex db IIBT4/T6', qty:1,
+      items:[ boxItem('铝合金防爆箱', '', 0), partItem('', '', '', '只', 1, 0) ]
+    };
+    state.groups.push(g);
+    if(wrap.querySelector('.empty-hint')) wrap.innerHTML = '';
+    wrap.appendChild(buildGroup(g, state.groups.length - 1));
+    renumber(); recalc(); save();
+    const secs = wrap.querySelectorAll('.grp');
+    const last = secs[secs.length - 1];
+    if(last){ const t = last.querySelector('.grp-title'); if(t){ t.focus(); t.select(); } }
+  });
+
+  $('#btnPrint').addEventListener('click', ()=>window.print());
+  $('#btnCsv').addEventListener('click', exportCsv);
+  $('#btnXlsx').addEventListener('click', exportXlsx);
+
+  $('#btnReset').addEventListener('click', ()=>{
+    if(!confirm('确定清空当前报价并恢复默认示例吗？')) return;
+    localStorage.removeItem(STORE_KEY);
+    state = defaultState();
+    startBlankQuote();
+    metaInputs();
+    $('#taxRate').value = 13;
+    renderAll(); renumber(); recalc();
+  });
+
+  initOpts();
+  initCalc();
+  applyDiscBtn();
+  applyCust();
+  $('#btnCust').addEventListener('click', function(){
+    state.hideCustomer = !state.hideCustomer;
+    applyCust(); save();
+  });
+  window.addEventListener('beforeprint', function(){
+    const w = document.getElementById('custWrap');
+    if(w) w.classList.toggle('no-print', state.hideCustomer || customerEmpty());
+  });
+  $('#btnDisc').addEventListener('click', function(){
+    state.showDiscount = !state.showDiscount;
+    save();
+    renderAll(); renumber(); recalc(); applyDiscBtn();
+  });
+
+  document.addEventListener('keydown', e=>{
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); exportXlsx(); }
+  });
+}
+
+/* ============================================================
+   导出数据（8 列：序号 名称 型号 品牌 单位 数量 单价 金额）
+   ============================================================ */
+function collectRows(){
+  const m = state.meta;
+  const t = recalc();
+  const D = false;   // 折扣列只在页面显示，导出不含
+  const N = 8;
+  const L = function(i){ return String.fromCharCode(65 + i); };
+  const LC = L(N - 1);
+  const rows = [], merges = [];
+  const push = (cells, h) => rows.push({ cells, h });
+  const merge = (r, a, b) => merges.push(a + r + ':' + b + r);
+  const blank = () => new Array(N).fill(null);
+  const fit = function(arr){ const c = arr.slice(0, N); while(c.length < N) c.push(null); return c; };
+
+  push(fit([['防爆配电箱报价单', 1]]), 34);
+  merge(1, 'A', LC);
+
+  push(fit([['报价单号：' + (m.no||''), 3], null, null,
+            ['日期：' + (m.date||''), 3], null,
+            ['有效期：' + (m.valid||''), 3]]), 20);
+  merge(2, 'A', 'D'); merge(2, 'E', 'F'); merge(2, 'G', LC);
+
+  if(!state.hideCustomer && !customerEmpty()){
+    const cr = rows.length + 1;
+    push(fit([['客户名称：' + (m.customer||''), 3], null, null,
+              ['项目名称：' + (m.project||''), 3], null,
+              ['联系人：' + (m.contact||'') + '　' + (m.phone||''), 3]]), 20);
+    merge(cr, 'A', 'C'); merge(cr, 'D', 'E'); merge(cr, 'F', LC);
+  }
+
+  push(blank(), 8);
+
+  state.groups.forEach(function(g, gi){
+    const single = g.items.reduce(function(sum, it){ return sum + lineAmount(it); }, 0);
+    const total = single * num(g.qty);
+
+    const titleRow = rows.length + 1;
+    push(fit([[(gi+1) + '#　' + (g.title||'防爆配电箱') +
+               (g.exHidden ? '' : ('　' + (g.ex||''))) +
+               '　数量：' + num(g.qty) + ' 台', 9]]), 22);
+    merge(titleRow, 'A', LC);
+
+    const head = ['序号','名称','型号 / 规格','品牌','单位','数量','单价(元)'];
+    if(D) head.push('折扣(%)');
+    head.push('金额(元)');
+    push(head.map(function(x){ return [x, 2]; }), 20);
+
+    g.items.forEach(function(it, i){
+      const row = [[i+1, 3], [it.name||'', 3], [it.spec||'', 3], [it.brand||'', 3],
+                   [it.unit||'', 3], [num(it.qty), 3], [effUnit(it), 4]];
+      if(D) row.push([discOf(it), 3]);
+      row.push([lineAmount(it), 4]);
+      push(row, 20);
+    });
+
+    const subRow = rows.length + 1;
+    const cells = blank();
+    cells[0] = ['小计（单台 ¥' + fmt(single) + ' × ' + num(g.qty) + ' 台）　含税 ¥' +
+                fmt(total * (1 + num(state.taxRate))), 9];
+    cells[N-3] = [num(g.qty), 3];
+    cells[N-2] = [single, 10];
+    cells[N-1] = [total, 10];
+    push(cells, 22);
+    merge(subRow, 'A', L(N-4));
+
+    push(blank(), 6);
+  });
+
+  const tot = blank();
+  tot[N-2] = ['合计（未税）', 6]; tot[N-1] = [t.sub, 6]; push(tot, 20);
+  const tot2 = blank();
+  tot2[N-2] = ['税额', 6]; tot2[N-1] = [t.tax, 6]; push(tot2, 20);
+  const tot3 = blank();
+  tot3[N-2] = ['价税合计', 7]; tot3[N-1] = [t.grand, 7]; push(tot3, 26);
+
+  const upRow = rows.length + 1;
+  push(fit([['价税合计（大写）：' + rmbUpper(t.grand), 3]]), 22);
+  merge(upRow, 'A', LC);
+
+  push(blank(), 8);
+
+  [
+    '1. 本公司专业生产：防爆配电箱 / 柜。',
+    '2. 本报价单为按图纸之评估报价，如与实际需求或图纸不符，报价将予以调整。',
+    '3. 运输方式：市区物流自提。',
+    '4. 付款方式：预付 30%，发货前付 70%。',
+    '5. 交货期：合同签订后并收到预付款及图纸确认后 10 个工作日内。',
+    '6. 报价有效期：报价核准之日起 7 个工作日。'
+  ].forEach(function(tx){
+    const r = rows.length + 1;
+    push(fit([[tx, 8]]), 16);
+    merge(r, 'A', LC);
+  });
+
+  if(!state.hideSign){
+    push(blank(), 12);
+    const signRow = rows.length + 1;
+    const sc = blank();
+    const half = D ? 4 : 3;
+    sc[0] = ['供方（盖章）：' + (m.company||''), 3];
+    sc[half + 1] = ['需方（盖章）：', 3];
+    push(sc, 26);
+    merge(signRow, 'A', L(half));
+    merge(signRow, L(half + 1), LC);
+  }
+
+  return { rows, merges };
+}
+
+/* ============================================================
+   XLSX 核心
+   ============================================================ */
+/* XLSX_CORE_START */
+const XLSX_STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+'<fonts count="6">' +
+'<font><sz val="11"/><name val="宋体"/><charset val="134"/></font>' +
+'<font><b/><sz val="16"/><color rgb="FF1F4E79"/><name val="微软雅黑"/></font>' +
+'<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="微软雅黑"/></font>' +
+'<font><sz val="10"/><name val="宋体"/><charset val="134"/></font>' +
+'<font><b/><sz val="10"/><name val="微软雅黑"/></font>' +
+'<font><sz val="9"/><color rgb="FF7A8794"/><name val="宋体"/></font>' +
+'</fonts>' +
+'<fills count="4">' +
+'<fill><patternFill patternType="none"/></fill>' +
+'<fill><patternFill patternType="gray125"/></fill>' +
+'<fill><patternFill patternType="solid"><fgColor rgb="FF1F4E79"/><bgColor indexed="64"/></patternFill></fill>' +
+'<fill><patternFill patternType="solid"><fgColor rgb="FFEAF1F8"/><bgColor indexed="64"/></patternFill></fill>' +
+'</fills>' +
+'<borders count="2">' +
+'<border><left/><right/><top/><bottom/><diagonal/></border>' +
+'<border><left style="thin"><color rgb="FFBFC9D6"/></left><right style="thin"><color rgb="FFBFC9D6"/></right>' +
+'<top style="thin"><color rgb="FFBFC9D6"/></top><bottom style="thin"><color rgb="FFBFC9D6"/></bottom><diagonal/></border>' +
+'</borders>' +
+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+'<cellXfs count="11">' +
+'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+'<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+'<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+'<xf numFmtId="4" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+'<xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+'<xf numFmtId="4" fontId="4" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+'<xf numFmtId="4" fontId="4" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+'<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+'<xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+'<xf numFmtId="4" fontId="4" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+'</cellXfs>' +
+'<cellStyles count="1"><cellStyle name="常规" xfId="0" builtinId="0"/></cellStyles>' +
+'</styleSheet>';
+
+let CRC_TABLE = null;
+function crc32(u8){
+  if(!CRC_TABLE){
+    CRC_TABLE = new Uint32Array(256);
+    for(let n=0;n<256;n++){
+      let c = n;
+      for(let k=0;k<8;k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  let c = 0xFFFFFFFF;
+  for(let i=0;i<u8.length;i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function zipStore(files){
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  const DOS_DATE = ((2026 - 1980) << 9) | (11 << 5) | 17;
+
+  files.forEach(f=>{
+    const name = enc.encode(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+    const size = data.length;
+
+    const lh = new Uint8Array(30 + name.length);
+    const dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);
+    dv.setUint16(6, 0x0800, true);
+    dv.setUint16(8, 0, true);
+    dv.setUint16(10, 0, true);
+    dv.setUint16(12, DOS_DATE, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, size, true);
+    dv.setUint32(22, size, true);
+    dv.setUint16(26, name.length, true);
+    dv.setUint16(28, 0, true);
+    lh.set(name, 30);
+    chunks.push(lh, data);
+
+    const ch = new Uint8Array(46 + name.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, DOS_DATE, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(name, 46);
+    central.push(ch);
+
+    offset += lh.length + size;
+  });
+
+  let cdSize = 0;
+  central.forEach(c => cdSize += c.length);
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  const all = chunks.concat(central, [eocd]);
+  let total = 0;
+  all.forEach(c => total += c.length);
+  const out = new Uint8Array(total);
+  let p = 0;
+  all.forEach(c => { out.set(c, p); p += c.length; });
+  return out;
+}
+
+function xmlEsc(s){
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&apos;')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');
+}
+
+function colName(i){
+  let s = '';
+  i = i + 1;
+  while(i > 0){
+    const m = (i - 1) % 26;
+    s = String.fromCharCode(65 + m) + s;
+    i = Math.floor((i - 1) / 26);
+  }
+  return s;
+}
+
+function sheetXml(rows, widths, merges){
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  x += '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
+  x += '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>';
+  x += '<sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews>';
+  x += '<sheetFormatPr defaultRowHeight="18"/>';
+  x += '<cols>';
+  widths.forEach((w,i)=>{
+    x += '<col min="' + (i+1) + '" max="' + (i+1) + '" width="' + w + '" customWidth="1"/>';
+  });
+  x += '</cols><sheetData>';
+
+  rows.forEach((row, ri)=>{
+    const ht = row.h ? ' ht="' + row.h + '" customHeight="1"' : '';
+    x += '<row r="' + (ri+1) + '"' + ht + '>';
+    (row.cells || []).forEach((cell, ci)=>{
+      if(cell == null) return;
+      const v = cell[0], s = cell[1] == null ? 0 : cell[1];
+      const ref = colName(ci) + (ri + 1);
+      if(typeof v === 'number' && isFinite(v)){
+        x += '<c r="' + ref + '" s="' + s + '"><v>' + v + '</v></c>';
+      }else{
+        const txt = xmlEsc(v == null ? '' : v);
+        x += '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + txt + '</t></is></c>';
+      }
+    });
+    x += '</row>';
+  });
+
+  x += '</sheetData>';
+  if(merges && merges.length){
+    x += '<mergeCells count="' + merges.length + '">';
+    merges.forEach(m => { x += '<mergeCell ref="' + m + '"/>'; });
+    x += '</mergeCells>';
+  }
+  x += '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>';
+  x += '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>';
+  x += '</worksheet>';
+  return x;
+}
+
+function buildXlsxBytes(rows, widths, merges, sheetName){
+  const enc = new TextEncoder();
+  const nm = sheetName || '报价单';
+
+  const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    '</Types>';
+
+  const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '</Relationships>';
+
+  const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<sheets><sheet name="' + xmlEsc(nm) + '" sheetId="1" r:id="rId1"/></sheets></workbook>';
+
+  const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>';
+
+  return zipStore([
+    { name:'[Content_Types].xml', data: enc.encode(contentTypes) },
+    { name:'_rels/.rels', data: enc.encode(rels) },
+    { name:'xl/workbook.xml', data: enc.encode(workbook) },
+    { name:'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) },
+    { name:'xl/styles.xml', data: enc.encode(XLSX_STYLES) },
+    { name:'xl/worksheets/sheet1.xml', data: enc.encode(sheetXml(rows, widths, merges)) }
+  ]);
+}
+/* XLSX_CORE_END */
+
+/* ============================================================
+   导出
+   ============================================================ */
+const COLS = [5, 16, 28, 12, 6, 8, 11, 14];
+
+function fileName(ext){
+  const d = (state.meta.date || today()).replace(/[\\/:*?"<>|]/g,'');
+  return ('防爆配电箱报价单_' + (state.meta.no || '') + '_' + d + '.' + ext).replace(/_+/g,'_');
+}
+
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 800);
+}
+
+function exportXlsx(){
+  const { rows, merges } = collectRows();
+  const bytes = buildXlsxBytes(rows, COLS, merges, '报价单');
+  download(new Blob([bytes], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), fileName('xlsx'));
+}
+
+function exportCsv(){
+  const m = state.meta, t = recalc();
+  const D = false;   // 导出不含折扣列
+  const esc = function(v){
+    const str = String(v == null ? '' : v);
+    return /[",\n]/.test(str) ? '"' + str.replace(/"/g,'""') + '"' : str;
+  };
+  const lines = [];
+  lines.push(['防爆配电箱报价单']);
+  lines.push(['报价单号', m.no, '日期', m.date, '有效期', m.valid]);
+  lines.push([]);
+  state.groups.forEach(function(g, gi){
+    lines.push(['', (gi+1) + '# ' + (g.title||'防爆配电箱') + '  ' + (g.ex||'') + '  数量：' + num(g.qty) + ' 台']);
+    const head = ['序号','名称','型号/规格','品牌','单位','数量','单价(元)'];
+    if(D) head.push('折扣(%)');
+    head.push('金额(元)');
+    lines.push(head);
+    g.items.forEach(function(it, i){
+      const row = [i+1, it.name, it.spec, it.brand, it.unit, num(it.qty), effUnit(it)];
+      if(D) row.push(discOf(it));
+      row.push(+lineAmount(it).toFixed(2));
+      lines.push(row);
+    });
+    const single = g.items.reduce(function(sum, it){ return sum + lineAmount(it); }, 0);
+    lines.push(['', '单台合计', +single.toFixed(2), '', '台数', num(g.qty), '合计', +(single*num(g.qty)).toFixed(2)]);
+    lines.push([]);
+  });
+  const w = D ? 9 : 8;
+  const padLine = function(arr){ const c = arr.slice(); while(c.length < w) c.push(''); return c; };
+  const tot1 = padLine([]); tot1[w-2] = '合计（未税）'; tot1[w-1] = +t.sub.toFixed(2); lines.push(tot1);
+  const tot2 = padLine([]); tot2[w-2] = '税额'; tot2[w-1] = +t.tax.toFixed(2); lines.push(tot2);
+  const tot3 = padLine([]); tot3[w-2] = '价税合计'; tot3[w-1] = +t.grand.toFixed(2); lines.push(tot3);
+  lines.push(padLine(['价税合计（大写）', rmbUpper(t.grand)]));
+  const csv = '\uFEFF' + lines.map(function(r){ return r.map(esc).join(','); }).join('\r\n');
+  download(new Blob([csv], { type:'text/csv;charset=utf-8' }), fileName('csv'));
+}
+
+init();
+</script>
+</body>
+</html>
