@@ -559,7 +559,7 @@
     <em>仅本页计价用，不打印、不导出</em>
   </div>
 
-  <div class="tip no-print">※ 点每行左侧「＋」插入一行，右侧「−」删除该行（第 1、2 行不可删）；型号/规格里写成 800*600*300，碳钢/不锈钢自动按展开面积算单价；手机上表格可左右滑动查看。</div>
+  <div class="tip no-print">※ 点每行左侧「＋」在该行下方插入一行，右侧「−」删除该行（第 1、2 行不可删）；型号/规格里写成 800*600*300，碳钢/不锈钢自动按展开面积算单价；手机上表格可左右滑动查看。</div>
 
   <!-- 合计 + 条款 -->
   <div class="bottom">
@@ -1177,11 +1177,11 @@ function buildRow(group, item, i, sec){
   const plus = document.createElement('button');
   plus.className = 'rowbtn' + (i === 0 ? ' hidden' : '');
   plus.textContent = '+';
-  plus.title = '在此行前插入一行';
+  plus.title = '在此行下方插入一行';
   plus.addEventListener('click', ()=>{
     const idx = group.items.indexOf(item);
-    group.items.splice(idx, 0, partItem('', '', '', '只', 1, 0));
-    rebuild(sec, group, idx);
+    group.items.splice(idx + 1, 0, partItem('', '', '', '只', 1, 0));
+    rebuild(sec, group, idx + 1);
   });
   tdL.appendChild(plus);
   tr.appendChild(tdL);
