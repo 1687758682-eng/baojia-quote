@@ -178,6 +178,7 @@
   .mini.del:hover{background:#fdeaea; border-color:#e59a9a; color:#c0392b}
 
   .tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  @media screen and (min-width:821px){ .tbl-wrap.noclip{overflow:visible} }
   table.items{width:100%; border-collapse:collapse; table-layout:fixed}
   .items th{
     background:#f7fafd; color:#46617d; font-weight:600; font-size:11px; white-space:nowrap;
@@ -227,7 +228,7 @@
   }
   .combo-btn:hover::before{border-top-color:var(--blue-2)}
   .combo-list{
-    position:absolute; left:-1px; top:100%; min-width:132px; max-height:196px; overflow:auto;
+    position:absolute; left:-1px; top:100%; min-width:132px; max-height:252px; overflow:auto;
     background:#fff; border:1px solid #c9d7e6; border-radius:4px;
     box-shadow:0 8px 20px rgba(20,40,70,.16); margin:3px 0 0; padding:3px;
     list-style:none; display:none; z-index:90;
@@ -716,9 +717,9 @@ const STORE_KEY = 'ex-quote-v4';
 /* 可自定义的下拉选项 */
 const DEFAULT_OPTIONS = {
   box:  ['铝合金防爆箱', '碳钢防爆箱', '不锈钢防爆箱'],
-  part: ['塑壳断路器', '微型断路器', '塑壳漏电断路器', '微型漏电断路器', '交流接触器', '热继电器', '中间继电器',
+  part: ['塑壳断路器', '塑壳漏电断路器', '微型断路器', '微型漏电断路器', '交流接触器', '热继电器', '中间继电器',
          '时间继电器', '电流表', '电压表', '端子排', '防爆插销',
-         '防爆指示灯', '防爆按钮', '防爆旋钮', '防爆鼠标', '防爆键盘', '人工辅材'],
+         '防爆指示灯', '防爆按钮', '防爆旋钮', '防爆鼠标', '防爆键盘', '人工辅材', '运费'],
   ex:   ['Ex db IIBT4/T6', 'Ex db IICT4/T6', 'Ex db eb IIBT4/T6', 'Ex db eb IICT4/T6'],
   brand:['正泰', '德力西', '友泰', '施耐德', 'ABB']
 };
@@ -734,7 +735,23 @@ function cloneOptions(){
 /* 元器件价格库（来自 元器件价格表.xlsx，后续补全后替换即可） */
 const PRICE_DB = {"塑壳断路器":{"正泰":[["NXM 3P/63A",322.0],["NXM 3P/125A",406.0],["NXM 3P/160A",600.0],["NXM 3P/250A",659.0],["NXM 3P/400A",1453.0],["NXM 4P/125A",553.0],["NXM 4P/160A",808.0],["NXM 4P/250A",891.0],["NXM 4P/400A",2117.0]],"德力西":[["CDM3 3P/63A",329.0],["CDM3 3P/125A",414.0],["CDM3 3P/160A",612.0],["CDM3 3P/250A",672.0],["CDM3 3P/400A",1483.0],["CDM3 4P/125A",565.0],["CDM3 4P/160A",824.0],["CDM3 4P/250A",909.0],["CDM3 4P/400A",2160.0]]},"塑壳漏电断路器":{"正泰":[["NXMLE 3P/125A",809.0],["NXMLE 3P/160A",1058.0],["NXMLE 3P/250A",1121.0],["NXMLE 3P/400A",2289.0],["NXMLE 4P/125A",865.0],["NXMLE 4P/160A",1200.0],["NXMLE 4P/250A",1240.0],["NXMLE 4P/400A",2594.0]],"德力西":[["CDM3LS 3P/125A",830.0],["CDM3LS 3P/160A",1043.0],["CDM3LS 3P/250A",1086.0],["CDM3LS 3P/400A",2300.0],["CDM3LS 4P/125A",887.0],["CDM3LS 4P/160A",1188.0],["CDM3LS 4P/250A",1202.0],["CDM3LS 4P/400A",2607.0]]},"微型断路器":{"正泰":[["NXB 1P/10A",20.0],["NXB 1P/16A",20.0],["NXB 1P/20A",20.0],["NXB 1P/25A",20.0],["NXB 1P/32A",20.0],["NXB 1P/40A",22.0],["NXB 1P/50A",22.0],["NXB 1P/63A",22.0],["NXB 1P/63A（125A壳架）",52.0],["NXB 1P/80A",54.0],["NXB 1P/100A",55.0],["NXB 1P/125A",71.0],["NXB 1P+N/10A",35.0],["NXB 1P+N/16A",35.0],["NXB 1P+N/20A",35.0],["NXB 1P+N/25A",35.0],["NXB 1P+N/32A",35.0],["NXB 1P+N/40A",39.0],["NXB 1P+N/50A",40.0],["NXB 1P+N/63A",40.0],["NXB 2P/10A",40.0],["NXB 2P/16A",40.0],["NXB 2P/20A",40.0],["NXB 2P/25A",40.0],["NXB 2P/32A",40.0],["NXB 2P/40A",45.0],["NXB 2P/50A",46.0],["NXB 2P/63A",46.0],["NXB 2P/63A（125A壳架）",114.0],["NXB 2P/80A",114.0],["NXB 2P/100A",114.0],["NXB 2P/125A",142.0],["NXB 3P/10A",58.0],["NXB 3P/16A",58.0],["NXB 3P/20A",58.0],["NXB 3P/25A",58.0],["NXB 3P/32A",58.0],["NXB 3P/40A",66.0],["NXB 3P/50A",69.0],["NXB 3P/63A",69.0],["NXB 3P/63A（125A壳架）",161.0],["NXB 3P/80A",160.0],["NXB 3P/100A",158.0],["NXB 3P/125A",216.0],["NXB 3P+N/10A",69.0],["NXB 3P+N/16A",69.0],["NXB 3P+N/20A",69.0],["NXB 3P+N/25A",69.0],["NXB 3P+N/32A",69.0],["NXB 3P+N/40A",78.0],["NXB 3P+N/50A",81.0],["NXB 3P+N/63A",81.0],["NXB 4P/10A",80.0],["NXB 4P/16A",80.0],["NXB 4P/20A",80.0],["NXB 4P/25A",80.0],["NXB 4P/32A",80.0],["NXB 4P/40A",90.0],["NXB 4P/50A",95.0],["NXB 4P/63A",95.0],["NXB 4P/63A（125A壳架）",239.0],["NXB 4P/80A",245.0],["NXB 4P/100A",244.0],["NXB 4P/125A",289.0]],"德力西":[["DZ47S 1P/10A",21.0],["DZ47S 1P/16A",21.0],["DZ47S 1P/20A",21.0],["DZ47S 1P/25A",21.0],["DZ47S 1P/32A",21.0],["DZ47S 1P/40A",24.0],["DZ47S 1P/50A",24.0],["DZ47S 1P/63A",24.0],["DZ47S 1P/63A（125A壳架）",53.0],["DZ47S 1P/80A",55.0],["DZ47S 1P/100A",56.0],["DZ47S 1P/125A",73.0],["DZ47S 1P+N/10A",36.0],["DZ47S 1P+N/16A",36.0],["DZ47S 1P+N/20A",36.0],["DZ47S 1P+N/25A",36.0],["DZ47S 1P+N/32A",36.0],["DZ47S 1P+N/40A",41.0],["DZ47S 1P+N/50A",42.0],["DZ47S 1P+N/63A",42.0],["DZ47S 2P/10A",42.0],["DZ47S 2P/16A",42.0],["DZ47S 2P/20A",42.0],["DZ47S 2P/25A",42.0],["DZ47S 2P/32A",42.0],["DZ47S 2P/40A",47.0],["DZ47S 2P/50A",49.0],["DZ47S 2P/63A",49.0],["DZ47S 2P/63A（125A壳架）",116.0],["DZ47S 2P/80A",116.0],["DZ47S 2P/100A",116.0],["DZ47S 2P/125A",145.0],["DZ47S 3P/10A",63.0],["DZ47S 3P/16A",63.0],["DZ47S 3P/20A",63.0],["DZ47S 3P/25A",63.0],["DZ47S 3P/32A",63.0],["DZ47S 3P/40A",71.0],["DZ47S 3P/50A",74.0],["DZ47S 3P/63A",74.0],["DZ47S 3P/63A（125A壳架）",165.0],["DZ47S 3P/80A",163.0],["DZ47S 3P/100A",161.0],["DZ47S 3P/125A",220.0],["DZ47S 3P+N/10A",72.0],["DZ47S 3P+N/16A",72.0],["DZ47S 3P+N/20A",72.0],["DZ47S 3P+N/25A",72.0],["DZ47S 3P+N/32A",72.0],["DZ47S 3P+N/40A",81.0],["DZ47S 3P+N/50A",85.0],["DZ47S 3P+N/63A",85.0],["DZ47S 4P/10A",82.0],["DZ47S 4P/16A",82.0],["DZ47S 4P/20A",82.0],["DZ47S 4P/25A",82.0],["DZ47S 4P/32A",82.0],["DZ47S 4P/40A",93.0],["DZ47S 4P/50A",98.0],["DZ47S 4P/63A",98.0],["DZ47S 4P/63A（125A壳架）",244.0],["DZ47S 4P/80A",250.0],["DZ47S 4P/100A",249.0],["DZ47S 4P/125A",295.0]]},"微型漏电断路器":{"正泰":[["NXBLE 1P+N/10A",80.0],["NXBLE 1P+N/16A",80.0],["NXBLE 1P+N/20A",80.0],["NXBLE 1P+N/25A",80.0],["NXBLE 1P+N/32A",80.0],["NXBLE 1P+N/40A",84.0],["NXBLE 1P+N/50A",91.0],["NXBLE 1P+N/63A",91.0],["NXBLE 1P+N/63A（125A壳架）",159.0],["NXBLE 1P+N/80A",159.0],["NXBLE 1P+N/100A",154.0],["NXBLE 1P+N/125A",181.0],["NXBLE 2P/10A",99.0],["NXBLE 2P/16A",99.0],["NXBLE 2P/20A",99.0],["NXBLE 2P/25A",99.0],["NXBLE 2P/32A",99.0],["NXBLE 2P/40A",108.0],["NXBLE 2P/50A",115.0],["NXBLE 2P/63A",115.0],["NXBLE 2P/63A（125A壳架）",223.0],["NXBLE 2P/80A",219.0],["NXBLE 2P/100A",216.0],["NXBLE 2P/125A",254.0],["NXBLE 3P/10A",134.0],["NXBLE 3P/16A",134.0],["NXBLE 3P/20A",134.0],["NXBLE 3P/25A",134.0],["NXBLE 3P/32A",134.0],["NXBLE 3P/40A",134.0],["NXBLE 3P/50A",143.0],["NXBLE 3P/63A",143.0],["NXBLE 3P/63A（125A）",315.0],["NXBLE 3P/80A",315.0],["NXBLE 3P/100A",305.0],["NXBLE 3P/125A",372.0],["NXBLE 3P+N/10A",147.0],["NXBLE 3P+N/16A",147.0],["NXBLE 3P+N/20A",147.0],["NXBLE 3P+N/25A",147.0],["NXBLE 3P+N/32A",147.0],["NXBLE 3P+N/40A",147.0],["NXBLE 3P+N/50A",155.0],["NXBLE 3P+N/63A",155.0],["NXBLE 3P+N/63A（125A壳架）",329.0],["NXBLE 3P+N/80A",324.0],["NXBLE 3P+N/100A",319.0],["NXBLE 3P+N/125A",397.0],["NXBLE 4P/10A",176.0],["NXBLE 4P/16A",176.0],["NXBLE 4P/20A",176.0],["NXBLE 4P/25A",176.0],["NXBLE 4P/32A",176.0],["NXBLE 4P/40A",177.0],["NXBLE 4P/50A",188.0],["NXBLE 4P/63A",188.0],["NXBLE 4P/63A（125A壳架）",408.0],["NXBLE 4P/80A",401.0],["NXBLE 4P/100A",395.0],["NXBLE 4P/125A",492.0]],"德力西":[["DZ47SLES 1P+N/10A",63.0],["DZ47SLES 1P+N/16A",61.0],["DZ47SLES 1P+N/20A",61.0],["DZ47SLES 1P+N/25A",61.0],["DZ47SLES 1P+N/32A",61.0],["DZ47SLES 1P+N/40A",83.0],["DZ47SLES 1P+N/50A",90.0],["DZ47SLES 1P+N/63A",90.0],["DZ47SLES 1P+N/63A（125A壳架）",163.0],["DZ47SLES 1P+N/80A",163.0],["DZ47SLES 1P+N/100A",158.0],["DZ47SLES 1P+N/125A",186.0],["DZ47SLES 2P/10A",83.0],["DZ47SLES 2P/16A",81.0],["DZ47SLES 2P/20A",81.0],["DZ47SLES 2P/25A",81.0],["DZ47SLES 2P/32A",81.0],["DZ47SLES 2P/40A",106.0],["DZ47SLES 2P/50A",113.0],["DZ47SLES 2P/63A",113.0],["DZ47SLES 2P/63A（125A壳架）",228.0],["DZ47SLES 2P/80A",221.0],["DZ47SLES 2P/100A",221.0],["DZ47SLES 2P/125A",260.0],["DZ47SLES 3P/10A",127.0],["DZ47SLES 3P/16A",122.0],["DZ47SLES 3P/20A",122.0],["DZ47SLES 3P/25A",122.0],["DZ47SLES 3P/32A",122.0],["DZ47SLES 3P/40A",140.0],["DZ47SLES 3P/50A",149.0],["DZ47SLES 3P/63A",149.0],["DZ47SLES 3P/63A（125A）",323.0],["DZ47SLES 3P/80A",323.0],["DZ47SLES 3P/100A",312.0],["DZ47SLES 3P/125A",381.0],["DZ47SLES 3P+N/10A",135.0],["DZ47SLES 3P+N/16A",132.0],["DZ47SLES 3P+N/20A",132.0],["DZ47SLES 3P+N/25A",132.0],["DZ47SLES 3P+N/32A",132.0],["DZ47SLES 3P+N/40A",151.0],["DZ47SLES 3P+N/50A",161.0],["DZ47SLES 3P+N/63A",161.0],["DZ47SLES 3P+N/63A（125A壳架）",338.0],["DZ47SLES 3P+N/80A",338.0],["DZ47SLES 3P+N/100A",327.0],["DZ47SLES 3P+N/125A",399.0],["DZ47SLES 4P/10A",146.0],["DZ47SLES 4P/16A",143.0],["DZ47SLES 4P/20A",143.0],["DZ47SLES 4P/25A",143.0],["DZ47SLES 4P/32A",143.0],["DZ47SLES 4P/40A",183.0],["DZ47SLES 4P/50A",195.0],["DZ47SLES 4P/63A",195.0],["DZ47SLES 4P/63A（125A壳架）",419.0],["DZ47SLES 4P/80A",411.0],["DZ47SLES 4P/100A",406.0],["DZ47SLES 4P/125A",505.0]]},"交流接触器":{"正泰":[["NXC 06A",93.0],["NXC 09A",101.0],["NXC 12A",108.0],["NXC 16A",112.0],["NXC 18A",138.0],["NXC 22A",145.0],["NXC 25A",179.0],["NXC 32A",280.0],["NXC 38A",328.0],["NXC 40A",429.0],["NXC 50A",484.0],["NXC 65A",678.0],["NXC 75A",878.0],["NXC 85A",888.0],["NXC 100A",1038.0],["NXC 120A",1835.0],["NXC 160A",2048.0],["NXC 185A",2384.0],["NXC 225A",2510.0],["NXC 265A",3664.0],["NXC 330A",5182.0],["NXC 400A",5769.0],["NXC 500A",7940.0],["NXC 630A",11216.0]],"德力西":[["CJX2s 06A",89.0],["CJX2s 09A",98.0],["CJX2s 12A",105.0],["CJX2s 16A",113.0],["CJX2s 18A",148.0],["CJX2s 22A",156.0],["CJX2s 25A",201.0],["CJX2s 32A",367.0],["CJX2s 38A",403.0],["CJX2s 40A",409.0],["CJX2s 50A",461.0],["CJX2s 65A",646.0],["CJX2s 75A",836.0],["CJX2s 80A",846.0],["CJX2s 95A",989.0],["CJX2s 100A",989.0],["CJX2s 120A",1748.0],["CJX2s 160A",1862.0],["CJX2s 185A",2270.0],["CJX2s 225A",2437.0],["CJX2s 265A",3490.0],["CJX2s 330A",4935.0],["CJX2s 400A",5244.0],["CJX2s 500A",7562.0],["CJX2s 630A",10890.0]]},"热继电器":{"正泰":[["NXR 12A(0.1-16A)",82.0],["NXR 12A(0.16-0.25A)",82.0],["NXR 12A(0.25-0.4A)",82.0],["NXR 12A(0.4-0.63A)",82.0],["NXR 12A(0.63-1A)",82.0],["NXR 12A(1-1.6A)",82.0],["NXR 12A(1.25-2A)",82.0],["NXR 12A(1.6-2.5A)",82.0],["NXR 12A(2.5-4A)",82.0],["NXR 12A(4-6A)",82.0],["NXR 12A(5.5-8A)",82.0],["NXR 12A(7-10A)",82.0],["NXR 12A(9-12A)",82.0],["NXR 25A(01-0.16A)",63.0],["NXR 25A(0.16-0.25A)",63.0],["NXR 25A(0.25-0.4A)",63.0],["NXR 25A(0.4-0.63A)",63.0],["NXR 25A(0.63-1A)",63.0],["NXR 25A(1-1.6A)",63.0],["NXR 25A(1.25-2A)",63.0],["NXR 25A(1.6-2.5A)",63.0],["NXR 25A(2.5-4A)",63.0],["NXR 25A(4-6A)",63.0],["NXR 25A(5.5-8A)",63.0],["NXR 25A(7-10A)",63.0],["NXR 25A(9-13A)",71.0],["NXR 25A(12-18A)",71.0],["NXR 25A(17-25A)",71.0],["NXR 38A(23-32A)",114.0],["NXR 38A(30-38A)",114.0],["NXR 100A(23-32A)",165.0],["NXR 100A(30-40A)",165.0],["NXR 100A(37-50A)",165.0],["NXR 100A(48-65A)",165.0],["NXR 100A(55-70A)",165.0],["NXR 100A(63-80A)",165.0],["NXR 100A(80-93A)",193.0],["NXR 100A(80-100A)",193.0],["NXR 200A(75-225A)",1101.0],["NXR 630A(125-400A)",1257.0],["NXR 630A(200-630A)",1257.0]],"德力西":[["JRS1Dsp 25A(01-0.16A)",65.0],["JRS1Dsp 25A(0.16-0.25A)",65.0],["JRS1Dsp 25A(0.25-0.4A)",65.0],["JRS1Dsp 25A(0.4-0.63A)",65.0],["JRS1Dsp 25A(0.63-1A)",65.0],["JRS1Dsp 25A(1-1.6A)",65.0],["JRS1Dsp 25A(1.6-2.5A)",65.0],["JRS1Dsp 25A(2.5-4A)",65.0],["JRS1Dsp 25A(4-6A)",65.0],["JRS1Dsp 25A(5.5-8A)",65.0],["JRS1Dsp 25A(7-10A)",65.0],["JRS1Dsp 25A(9-13A)",73.0],["JRS1Dsp 25A(12-18A)",73.0],["JRS1Dsp 25A(17-25A)",73.0],["JRS1Dsp 38A(23-32A)",118.0],["JRS1Dsp 38A(30-40A)",118.0],["JRS1Dsp 93A(7-10A)",173.0],["JRS1Dsp 93A(9-13A)",173.0],["JRS1Dsp 93A(12-18A)",173.0],["JRS1Dsp 93A(17-25A)",173.0],["JRS1Dsp 93A(23-32A)",173.0],["JRS1Dsp 93A(30-40A)",173.0],["JRS1Dsp 93A(37-50A)",173.0],["JRS1Dsp 93A(48-65A)",173.0],["JRS1Dsp 93A(55-70A)",173.0],["JRS1Dsp 93A(63-80A)",173.0],["JRS1Dsp 93A(80-93A)",197.0],["JRS1Dsp 185A(48-65A)",1117.0],["JRS1Dsp 185A(55-70A)",1117.0],["JRS1Dsp 185A(63-80A)",1117.0],["JRS1Dsp 185A(75-95A)",1117.0],["JRS1Dsp 185A(90-115A)",1117.0],["JRS1Dsp 185A(105-135A)",1117.0],["JRS1Dsp 185A(120-150A)",1117.0],["JRS1Dsp 185A(130-160A)",1117.0],["JRS1Dsp 185A(150-185A)",1117.0],["JRS1Dsp 630A(145-200A)",1275.0],["JRS1Dsp 630A(180-250A)",1275.0],["JRS1Dsp 630A(230-320A)",1275.0],["JRS1Dsp 630A(290-400A)",1275.0],["JRS1Dsp 630A(350-480A)",1275.0],["JRS1Dsp 630A(460-630A)",1275.0]]},"防爆插销":{"友泰":[["单相三极 15A",60],["单相三极 25A",75],["单相三极 32A",80],["单相三极 60A",100],["三相四极 15A",65],["三相四极 25A",80],["三相四极 32A",85],["三相四极 60A",110],["三相四极 100A",150],["三相四极 150A",200],["三相四极 200A",260],["三相四极 300A",360],["三相五极 15A",70],["三相五极 25A",85],["三相五极 32A",90],["三相五极 60A",120],["三相五极 100A",160],["三相五极 150A",220],["三相五极 200A",280],["三相五极 300A",360],["多芯 16A-6P",80],["多芯 16A-10P",150],["多芯 16A-14P",170],["多芯 16A-20P",280],["多芯 16A-30P",360],["单芯 200A",150],["单芯 300A",180],["单芯 400A",240],["单芯 600A",300],["单芯 800A",360]]}};
 
+const FIXED_PRICE = { '防爆鼠标': 300, '防爆键盘': 600 };
+const FREIGHT_SPECS = ['市区物流自提', '送货上门'];
+const FREIGHT_RATE = { '市区物流自提': 0.03, '送货上门': 0.05 };
+function isFreight(name){ return String(name || '') === '运费'; }
+
 function dbBrands(name){ const d = PRICE_DB[name]; return d ? Object.keys(d) : []; }
+
+/* 品牌下拉按元器件类型过滤 */
+const BRANDED_POWER = ['塑壳断路器','塑壳漏电断路器','微型断路器','微型漏电断路器','交流接触器','热继电器','中间继电器','时间继电器'];
+function brandChoices(name){
+  const all = state.options.brand || [];
+  const n = String(name || '');
+  if(n === '防爆插销' || n === '防爆鼠标' || n === '防爆键盘') return all.filter(b => b === '友泰');
+  if(n === '运费') return [];
+  if(BRANDED_POWER.indexOf(n) > -1) return all.filter(b => b !== '友泰');
+  return [];
+}
 function dbSpecs(name, brand){
   const d = PRICE_DB[name]; if(!d) return [];
   const a = d[brand]; return a ? a.map(function(x){ return x[0]; }) : [];
@@ -768,7 +785,7 @@ function defaultState(){
       company2:'浙江御恒电气有限公司'
     },
     groups: [],
-    hideSign:false, hideCustomer:false, taxRate:0.13, optVersion:4, showDiscount:true,
+    hideSign:false, hideCustomer:false, taxRate:0.13, optVersion:6, showDiscount:true,
     addonShell:55, addonMini:15,
     options: cloneOptions()
   };
@@ -813,6 +830,18 @@ function load(){
       const b = s.options.brand;
       if(b.indexOf('友泰') === -1) b.push('友泰');
       s.optVersion = 4;
+    }
+    if(!s.optVersion || s.optVersion < 5){
+      const canon = DEFAULT_OPTIONS.part;
+      const cur = s.options.part || [];
+      const head = canon.filter(function(n){ return cur.indexOf(n) > -1; });
+      const tail = cur.filter(function(n){ return canon.indexOf(n) === -1; });
+      s.options.part = head.concat(tail);
+      s.optVersion = 5;
+    }
+    if(!s.optVersion || s.optVersion < 6){
+      if((s.options.part || []).indexOf('运费') === -1) s.options.part.push('运费');
+      s.optVersion = 6;
     }
     return s;
   }catch(e){ return null; }
@@ -980,11 +1009,15 @@ function buildCombo(item, field, options, ph, cls, wide, onSelect){
       list.appendChild(li);
     });
     list.classList.add('open');
+    const tw = box.closest('.tbl-wrap');
+    if(tw) tw.classList.add('noclip');
     const grp = box.closest('.grp');
     if(grp) grp.style.zIndex = 60;
   }
   function close(){
     list.classList.remove('open');
+    const tw = box.closest('.tbl-wrap');
+    if(tw && !tw.querySelector('.combo-list.open')) tw.classList.remove('noclip');
     const grp = box.closest('.grp');
     if(grp) grp.style.zIndex = '';
   }
@@ -1111,7 +1144,7 @@ function applyDefaultUnit(tr, item){
 }
 
 function onPickName(tr, item, value){
-  const brands = dbBrands(value);
+  const brands = brandChoices(value);
   item.spec = '';
   item.price = 0;
   item.priceManual = false;
@@ -1119,11 +1152,18 @@ function onPickName(tr, item, value){
     item.brand = brands[0];
   }else if(brands.length > 1 && brands.indexOf(item.brand) === -1){
     item.brand = '';
+  }else if(brands.length === 0){
+    item.brand = '';
   }
+  if(FIXED_PRICE[value]){
+    item.brand = '友泰';
+    item.price = FIXED_PRICE[value];
+  }
+  if(isFreight(value) && !item.spec) item.spec = FREIGHT_SPECS[0];
   applyDefaultUnit(tr, item);
   if(tr.__brand) tr.__brand.value = item.brand || '';
-  if(tr.__spec) tr.__spec.value = '';
-  if(tr.__price) tr.__price.value = '';
+  if(tr.__spec) tr.__spec.value = item.spec || '';
+  if(tr.__price) tr.__price.value = item.price ? item.price : '';
   recalc(); save();
 }
 
@@ -1138,6 +1178,7 @@ function onPickBrand(tr, item, value){
 }
 
 function onPickSpec(tr, item, value){
+  if(isFreight(item.name)){ recalc(); save(); return; }
   const p = dbPrice(item.name, item.brand, value);
   if(p === null || p === undefined) return;
   item.price = p;
@@ -1214,12 +1255,14 @@ function buildRow(group, item, i, sec){
     tdSpec.appendChild(calcBtn);
   }else{
     tr.__spec = comboCell(tr, item, 'spec',
-                          function(){ return dbSpecs(item.name, item.brand); },
+                          function(){
+                            return isFreight(item.name) ? FREIGHT_SPECS : dbSpecs(item.name, item.brand);
+                          },
                           '型号 / 规格',
                           function(v){ onPickSpec(tr, item, v); });
   }
 
-  tr.__brand = comboCell(tr, item, 'brand', state.options.brand, '品牌',
+  tr.__brand = comboCell(tr, item, 'brand', function(){ return brandChoices(item.name); }, '品牌',
                          i === 0 ? null : function(v){ onPickBrand(tr, item, v); });
 
   const tdUnit = document.createElement('td');
@@ -1441,6 +1484,31 @@ function renumber(){
 }
 
 function recalc(){
+  /* 运费 = 全部非运费明细合计 × 费率（自提 3% / 送货上门 5%） */
+  let baseAll = 0;
+  [...wrap.querySelectorAll('.grp')].forEach(sec=>{
+    const g = state.groups[Number(sec.dataset.gi)];
+    if(!g) return;
+    let single = 0;
+    g.items.forEach(it => { if(!isFreight(it.name)) single += lineAmount(it); });
+    baseAll += single * Math.max(num(g.qty), 0);
+  });
+  [...wrap.querySelectorAll('.grp')].forEach(sec=>{
+    const g = state.groups[Number(sec.dataset.gi)];
+    if(!g) return;
+    const rows = sec.querySelectorAll('tbody tr');
+    g.items.forEach((it, i)=>{
+      if(!isFreight(it.name)) return;
+      const rate = FREIGHT_RATE[it.spec] != null ? FREIGHT_RATE[it.spec] : FREIGHT_RATE[FREIGHT_SPECS[0]];
+      const amt = Math.round(baseAll * rate * 100) / 100;
+      it.price = amt;
+      it.qty = 1;
+      it.disc = 100;
+      const tr = rows[i];
+      if(tr && tr.__price) tr.__price.value = amt ? amt : '';
+    });
+  });
+
   let sub = 0;
   [...wrap.querySelectorAll('.grp')].forEach(sec=>{
     const g = state.groups[Number(sec.dataset.gi)];
