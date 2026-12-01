@@ -362,6 +362,18 @@
   .addon-row input:focus{border-color:var(--blue-2)}
   .addon-row em{font-style:normal; font-size:11px; color:#9aa8b8}
   .modal-foot{padding:8px 16px; border-top:1px solid #e5ecf4; font-size:11px; color:#8a97a8; text-align:right}
+  #histModal .modal-box{width:720px}
+  #histModal .modal-body{display:block; padding:14px 16px}
+  .hist-save{display:flex; gap:8px; margin-bottom:10px}
+  .hist-save input{flex:1; border:1px solid #d5e2ef; border-radius:4px; padding:7px 10px; font-size:13px; font-family:inherit}
+  .hist-list{max-height:52vh; overflow:auto; border-top:1px solid #e9f0f7; padding-top:6px}
+  .hist-item{display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px solid #eef3f8}
+  .hist-item input{flex:1; min-width:120px; border:1px solid #d5e2ef; border-radius:4px; padding:5px 8px; font-size:13px; font-family:inherit}
+  .hist-meta{font-size:12px; color:#6b7d92; white-space:nowrap}
+  #histModal .hist-item .btn{color:#24425f; background:#fff; border:1px solid #cfdce9; padding:5px 12px; border-radius:4px; cursor:pointer}
+  #histModal .hist-item .btn:hover{background:#f2f7fd}
+  #histModal .hist-item .btn.danger-ghost{color:#c0392b; border-color:#f0c9c3}
+  .hist-empty{padding:26px 10px; text-align:center; color:#8a9aac; font-size:13px; line-height:1.9}
 
 
   .disc-cell{padding:0}
@@ -515,6 +527,7 @@
     <button class="btn primary" id="btnXlsx">导出 Excel</button>
     <button class="btn" id="btnCsv">导出 CSV</button>
     <button class="btn" id="btnPrint">打印 / PDF</button>
+    <button class="btn" id="btnHist">历史报价</button>
     <button class="btn danger-ghost" id="btnReset">清空重填</button>
   </div>
 </div>
@@ -707,6 +720,23 @@
       <em>塑壳断路器 / 塑壳漏电断路器 → 前者；微型断路器 / 微型漏电断路器 → 后者</em>
     </div>
     <div class="modal-foot">↑↓ 调整顺序 · ✕ 删除 · 改动立即生效并自动保存</div>
+  </div>
+</div>
+
+<div class="modal no-print" id="histModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <b>历史报价</b>
+      <button id="histClose" title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="hist-save">
+        <input id="histName" placeholder="给这份报价起个名字，如：张三-12月-不锈钢配电箱">
+        <button type="button" class="btn primary" id="histSave">保存当前报价</button>
+      </div>
+      <div class="hist-list" id="histList"></div>
+    </div>
+    <div class="modal-foot">名称可直接修改 · 载入会覆盖当前页面内容 · 数据只保存在本浏览器</div>
   </div>
 </div>
 
@@ -2287,7 +2317,101 @@ function exportCsv(){
   download(new Blob([csv], { type:'text/csv;charset=utf-8' }), fileName('csv'));
 }
 
+/* ============================================================
+   历史报价（草稿箱）
+   ============================================================ */
+const HIST_KEY = 'ex-quote-history';
+function getHist(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY) || '[]') || []; }catch(e){ return []; } }
+function setHist(a){ try{ localStorage.setItem(HIST_KEY, JSON.stringify(a)); }catch(e){ alert('保存失败：浏览器存储空间不足'); } }
+function histDefaultName(){ return String(state.meta.customer || '').trim() || state.meta.no || '未命名报价'; }
+
+function renderHist(){
+  const list = document.getElementById('histList');
+  const arr = getHist();
+  if(!arr.length){
+    list.innerHTML = '<div class="hist-empty">还没有保存过报价<br>填好内容后，在上面输入名称并点「保存当前报价」</div>';
+    return;
+  }
+  list.innerHTML = '';
+  arr.slice().reverse().forEach(function(rec){
+    const row = document.createElement('div');
+    row.className = 'hist-item';
+
+    const inp = document.createElement('input');
+    inp.value = rec.name || '';
+    inp.placeholder = '名称';
+    inp.addEventListener('input', function(){
+      const a = getHist();
+      const r = a.filter(function(x){ return x.id === rec.id; })[0];
+      if(r){ r.name = inp.value; setHist(a); }
+    });
+
+    const meta = document.createElement('span');
+    meta.className = 'hist-meta';
+    meta.textContent = rec.meta || '';
+
+    const bLoad = document.createElement('button');
+    bLoad.type = 'button';
+    bLoad.className = 'btn';
+    bLoad.textContent = '载入';
+    bLoad.addEventListener('click', function(){ histLoad(rec.id); });
+
+    const bDel = document.createElement('button');
+    bDel.type = 'button';
+    bDel.className = 'btn danger-ghost';
+    bDel.textContent = '删除';
+    bDel.addEventListener('click', function(){
+      if(!confirm('删除「' + (rec.name || '未命名') + '」？')) return;
+      setHist(getHist().filter(function(x){ return x.id !== rec.id; }));
+      renderHist();
+    });
+
+    row.appendChild(inp); row.appendChild(meta); row.appendChild(bLoad); row.appendChild(bDel);
+    list.appendChild(row);
+  });
+}
+
+function histSaveCurrent(){
+  const nameEl = document.getElementById('histName');
+  const name = String(nameEl.value || '').trim() || histDefaultName();
+  const t = recalc();
+  const arr = getHist();
+  arr.push({
+    id: 'h' + Date.now() + Math.floor(Math.random() * 1000),
+    name: name,
+    at: new Date().toISOString(),
+    meta: (state.meta.no || '') + ' · ' + (state.meta.date || '') + ' · ¥' + fmt(t.sub),
+    data: JSON.parse(JSON.stringify(state))
+  });
+  setHist(arr);
+  nameEl.value = '';
+  renderHist();
+}
+
+function histLoad(id){
+  const rec = getHist().filter(function(x){ return x.id === id; })[0];
+  if(!rec) return;
+  if(!confirm('载入「' + (rec.name || '未命名') + '」将覆盖当前页面内容，是否继续？')) return;
+  localStorage.setItem(STORE_KEY, JSON.stringify(rec.data));
+  location.reload();
+}
+
+function wireHist(){
+  const m = document.getElementById('histModal');
+  document.getElementById('btnHist').addEventListener('click', function(){
+    renderHist();
+    m.classList.add('open');
+  });
+  document.getElementById('histClose').addEventListener('click', function(){ m.classList.remove('open'); });
+  document.getElementById('histSave').addEventListener('click', histSaveCurrent);
+  m.addEventListener('mousedown', function(e){ if(e.target === m) m.classList.remove('open'); });
+  document.getElementById('histName').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); histSaveCurrent(); }
+  });
+}
+
 init();
+wireHist();
 </script>
 </body>
 </html>
