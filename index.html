@@ -435,9 +435,10 @@
   /* ---------- print ---------- */
   @page{ size:A4; margin:11mm }
   @media print{
+    @page{ size:A4; margin:0 }
     body{background:#fff}
     .no-print{display:none !important}
-    .sheet{width:auto; min-height:auto; margin:0; padding:0; box-shadow:none; border-radius:0}
+    .sheet{width:auto; min-height:auto; margin:0; padding:11mm 10mm; box-shadow:none; border-radius:0}
     .items tbody tr:hover td{background:transparent}
     tr{break-inside:avoid}
     .grp-head{background:#eef4fb !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
@@ -780,7 +781,7 @@ function defaultState(){
       company:'浙江御恒电气有限公司',
       no:'FB-' + today().replace(/-/g,'') + '-001',
       date:today(),
-      valid:'30 天',
+      valid:'7 天',
       slogan:'御恒防爆 · 安全可靠',
       company2:'浙江御恒电气有限公司'
     },
@@ -868,7 +869,7 @@ function nextQuoteNo(){
 function startBlankQuote(){
   state.meta.no = nextQuoteNo();
   state.meta.date = today();
-  state.meta.valid = '30 天';
+  state.meta.valid = '7 天';
   state.meta.customer = '';
   state.meta.project = '';
   state.meta.contact = '';
