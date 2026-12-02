@@ -324,6 +324,8 @@
         font-size:9.5px; color:#a8b4c2; text-align:center; letter-spacing:1px}
 
   /* ---------- option manager ---------- */
+  .amt-inp{outline:none; min-width:46px; display:inline-block; cursor:text}
+  .amt-inp:focus{background:#fff; box-shadow:inset 0 -1px 0 var(--blue)}
   .foot-wrap{position:relative}
   .foot-btn{position:absolute; right:0; top:-16px; border:1px solid #dbe6f0; background:#f4f8fc;
     color:#6b7d92; font-size:10px; padding:1px 8px; border-radius:3px; cursor:pointer; line-height:1.6}
@@ -598,7 +600,7 @@
       <b>报价说明</b>
       <ol class="notes-ol" contenteditable="true" spellcheck="false" style="margin:4px 0 0;padding-left:17px">
         <li>本公司专业生产：防爆配电箱 / 柜。</li>
-        <li>本报价单为按图纸或需求之评估报价，如与实际需求或图纸不符，报价将予以调整。</li>
+        <li>本报价单为按图纸或需求之评估报价，如与实际图纸或需求不符，报价将予以调整。</li>
         <li>运输方式：市区物流自提。</li>
         <li>付款方式：预付 30%，发货前付 70%。</li>
         <li>交货期：合同签订后并收到预付款及图纸确认后 10 个工作日内。</li>
@@ -1022,7 +1024,12 @@ function numberCell(tr, item, field, step){
   inp.min = '0';
   inp.step = String(step);
   inp.value = item[field] != null ? item[field] : '';
-  inp.addEventListener('input', ()=>{ item[field] = num(inp.value); if(field === 'price') item.priceManual = true; recalc(); save(); });
+  inp.addEventListener('input', ()=>{
+    item[field] = num(inp.value);
+    if(field === 'price') item.priceManual = true;
+    if(field === 'price' || field === 'qty') item.amountManual = null;
+    recalc(); save();
+  });
   td.appendChild(inp);
   tr.appendChild(td);
   return inp;
@@ -1127,6 +1134,7 @@ function effUnit(it){
 }
 
 function lineAmount(it){
+  if(it.amountManual != null && it.amountManual !== '') return Math.round(num(it.amountManual) * 100) / 100;
   return Math.round(num(it.qty) * effUnit(it) * 100) / 100;
 }
 
@@ -1204,6 +1212,7 @@ function onPickName(tr, item, value){
   item.spec = '';
   item.price = 0;
   item.priceManual = false;
+  item.amountManual = null;
   if(brands.length === 1){
     item.brand = brands[0];
   }else if(brands.length > 1 && brands.indexOf(item.brand) === -1){
@@ -1257,6 +1266,7 @@ function discCell(tr, item){
   inp.addEventListener('blur', function(){
     let v = inp.value.trim() === '' ? 100 : num(inp.value);
     v = Math.max(0, v);
+    item.amountManual = null;
     item.disc = v;
     inp.value = String(v);
     recalc(); save();
@@ -1347,8 +1357,24 @@ function buildRow(group, item, i, sec){
 
   const tdAmt = document.createElement('td');
   tdAmt.className = 'money amt';
-  tr.__amt = tdAmt;
-  tdAmt.textContent = fmt(lineAmount(item));
+  const amtDiv = document.createElement('div');
+  amtDiv.className = 'ce amt-inp';
+  amtDiv.contentEditable = 'true';
+  amtDiv.dataset.ph = '金额';
+  amtDiv.spellcheck = false;
+  amtDiv.textContent = fmt(lineAmount(item));
+  amtDiv.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); amtDiv.blur(); }
+  });
+  amtDiv.addEventListener('blur', function(){
+    const raw = String(amtDiv.textContent || '').replace(/[^0-9.\-]/g, '');
+    if(raw === ''){ item.amountManual = null; }
+    else { item.amountManual = Math.round(num(raw) * 100) / 100; }
+    amtDiv.textContent = fmt(lineAmount(item));
+    recalc(); save();
+  });
+  tdAmt.appendChild(amtDiv);
+  tr.__amt = amtDiv;
   tr.appendChild(tdAmt);
 
   // 右侧 −（第 1、2 行不允许删除）
@@ -1611,7 +1637,7 @@ function recalc(){
       const tr = rows[i];
       if(!tr) return;
       if(tr.__eff) tr.__eff.textContent = fmt(effUnit(it));
-      if(tr.__amt) tr.__amt.textContent = fmt(lineAmount(it));
+      if(tr.__amt && document.activeElement !== tr.__amt) tr.__amt.textContent = fmt(lineAmount(it));
     });
 
     const foot = sec.querySelector('.grp-foot');
@@ -2071,7 +2097,7 @@ function collectRows(){
     const live = [].map.call(document.querySelectorAll('.notes ol li'), function(li){ return li.textContent.trim(); });
     return live.length ? live : [
       '1. 本公司专业生产：防爆配电箱 / 柜。',
-      '2. 本报价单为按图纸或需求之评估报价，如与实际需求或图纸不符，报价将予以调整。',
+      '2. 本报价单为按图纸或需求之评估报价，如与实际图纸或需求不符，报价将予以调整。',
       '3. 运输方式：市区物流自提。',
       '4. 付款方式：预付 30%，发货前付 70%。',
       '5. 交货期：合同签订后并收到预付款及图纸确认后 10 个工作日内。',
