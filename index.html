@@ -1034,7 +1034,7 @@ function numberCell(tr, item, field, step){
   inp.addEventListener('input', ()=>{
     item[field] = num(inp.value);
     if(field === 'price') item.priceManual = true;
-    if(field === 'price' || field === 'qty') item.amountManual = null;
+    if(field === 'price') item.amountManual = null;
     recalc(); save();
   });
   td.appendChild(inp);
@@ -1223,7 +1223,6 @@ function onPickName(tr, item, value){
   item.spec = '';
   item.price = 0;
   item.priceManual = false;
-  item.amountManual = null;
   if(brands.length === 1){
     item.brand = brands[0];
   }else if(brands.length > 1 && brands.indexOf(item.brand) === -1){
@@ -1277,7 +1276,6 @@ function discCell(tr, item){
   inp.addEventListener('blur', function(){
     let v = inp.value.trim() === '' ? 100 : num(inp.value);
     v = Math.max(0, v);
-    item.amountManual = null;
     item.disc = v;
     inp.value = String(v);
     recalc(); save();
@@ -1660,6 +1658,16 @@ function recalc(){
     g.items.forEach((it, i)=>{
       const tr = rows[i];
       if(!tr) return;
+      if(it.amountManual != null && it.amountManual !== ''){
+        const q = num(it.qty) || 1;
+        const dr = discOf(it) / 100;
+        if(dr > 0){
+          let p = (num(it.amountManual) / q - perUnitAddon(it.name)) / dr;
+          p = Math.max(0, Math.round(p * 100) / 100);
+          it.price = p;
+          if(tr.__price && document.activeElement !== tr.__price) tr.__price.value = p;
+        }
+      }
       if(tr.__eff) tr.__eff.textContent = fmt(effUnit(it));
       if(tr.__amt && document.activeElement !== tr.__amt) tr.__amt.textContent = fmt(lineAmount(it));
     });
