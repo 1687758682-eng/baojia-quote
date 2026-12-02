@@ -1130,6 +1130,10 @@ function discOf(it){
   return Math.max(0, v);
 }
 function effUnit(it){
+  if(it.amountManual != null && it.amountManual !== ''){
+    const q = num(it.qty) || 1;
+    return Math.round((num(it.amountManual) / q) * 100) / 100;
+  }
   const p = num(it.price), d = discOf(it);
   const nm = String((it && it.name) || '');
   let add = 0;
@@ -1384,7 +1388,7 @@ function buildRow(group, item, i, sec){
       if(p < 0) p = 0;
       p = Math.round(p * 100) / 100;
       item.price = p;
-      item.amountManual = null;
+      item.amountManual = amt;
       if(isFreight(item.name)) item.manualPrice = true;
       if(tr.__price) tr.__price.value = p;
     }else{
