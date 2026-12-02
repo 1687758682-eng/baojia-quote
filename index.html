@@ -1568,7 +1568,7 @@ function recalc(){
       const amt = Math.round(baseAll * rate * 100) / 100;
       it.price = amt;
       it.qty = 1;
-      it.disc = 100;
+      if(it.disc == null || it.disc === '') it.disc = 100;
       const tr = rows[i];
       if(tr && tr.__price) tr.__price.value = amt ? amt : '';
     });
