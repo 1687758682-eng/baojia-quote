@@ -372,6 +372,12 @@
   .hist-item{display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px solid #eef3f8}
   .hist-item input{flex:1; min-width:120px; border:1px solid #d5e2ef; border-radius:4px; padding:5px 8px; font-size:13px; font-family:inherit}
   .hist-meta{font-size:12px; color:#6b7d92; white-space:nowrap}
+  .hist-tools{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+  .hist-tip{font-size:11.5px; color:#8a97a8}
+  #histModal .btn{color:#24425f; background:#fff; border:1px solid #cfdce9; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:13px}
+  #histModal .btn:hover{background:#f2f7fd}
+  #histModal .btn.primary{color:#fff; background:var(--blue); border-color:var(--blue)}
+  #histModal .btn.primary:hover{background:var(--blue-2)}
   #histModal .hist-item .btn{color:#24425f; background:#fff; border:1px solid #cfdce9; padding:5px 12px; border-radius:4px; cursor:pointer}
   #histModal .hist-item .btn:hover{background:#f2f7fd}
   #histModal .hist-item .btn.danger-ghost{color:#c0392b; border-color:#f0c9c3}
@@ -733,6 +739,12 @@
       <button id="histClose" title="关闭">✕</button>
     </div>
     <div class="modal-body">
+      <div class="hist-tools">
+        <button type="button" class="btn" id="histExportCur">导出当前报价为文件</button>
+        <button type="button" class="btn" id="histImport">导入报价文件</button>
+        <input type="file" id="histFile" accept=".json,application/json" style="display:none">
+        <span class="hist-tip">导出的文件可用微信 / QQ 发送，到另一台电脑后点「导入报价文件」继续编辑</span>
+      </div>
       <div class="hist-save">
         <input id="histName" placeholder="给这份报价起个名字，如：张三-12月-不锈钢配电箱">
         <button type="button" class="btn primary" id="histSave">保存当前报价</button>
@@ -2377,6 +2389,12 @@ function renderHist(){
     meta.className = 'hist-meta';
     meta.textContent = rec.meta || '';
 
+    const bExp = document.createElement('button');
+    bExp.type = 'button';
+    bExp.className = 'btn';
+    bExp.textContent = '导出';
+    bExp.addEventListener('click', function(){ histExportRec(rec); });
+
     const bLoad = document.createElement('button');
     bLoad.type = 'button';
     bLoad.className = 'btn';
@@ -2393,7 +2411,7 @@ function renderHist(){
       renderHist();
     });
 
-    row.appendChild(inp); row.appendChild(meta); row.appendChild(bLoad); row.appendChild(bDel);
+    row.appendChild(inp); row.appendChild(meta); row.appendChild(bExp); row.appendChild(bLoad); row.appendChild(bDel);
     list.appendChild(row);
   });
 }
@@ -2415,6 +2433,62 @@ function histSaveCurrent(){
   renderHist();
 }
 
+function histFileName(rec){
+  const no = (rec.data && rec.data.meta && rec.data.meta.no) || '';
+  const nm = String(rec.name || '报价单').replace(/[\\/:*?"<>|]/g, '_');
+  return ('报价单_' + no + '_' + nm + '.json').replace(/_+/g, '_');
+}
+
+function histExportRec(rec){
+  const payload = { app:'baojia-quote', version:1, name:rec.name, at:rec.at, meta:rec.meta, data:rec.data };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json;charset=utf-8' });
+  download(blob, histFileName(rec));
+}
+
+function histExportCurrent(){
+  const t = recalc();
+  histExportRec({
+    name: histDefaultName(),
+    at: new Date().toISOString(),
+    meta: (state.meta.no || '') + ' · ' + (state.meta.date || '') + ' · ¥' + fmt(t.sub),
+    data: JSON.parse(JSON.stringify(state))
+  });
+}
+
+function histImportText(text){
+  let j;
+  try{ j = JSON.parse(text); }catch(e){ alert('文件解析失败：不是有效的 JSON 文件'); return; }
+  const recs = Array.isArray(j) ? j : [j];
+  const arr = getHist();
+  let added = 0;
+  recs.forEach(function(r){
+    const data = (r && r.data) ? r.data : r;
+    if(!data || !Array.isArray(data.groups)) return;
+    const meta = (data.meta && data.meta.no ? data.meta.no : '') + ' · ' +
+                 (data.meta && data.meta.date ? data.meta.date : '');
+    arr.push({
+      id: 'h' + Date.now() + Math.floor(Math.random() * 10000) + added,
+      name: (r && r.name) || (data.meta && data.meta.no) || '导入的报价',
+      at: (r && r.at) || new Date().toISOString(),
+      meta: (r && r.meta) || meta,
+      data: data
+    });
+    added++;
+  });
+  setHist(arr);
+  renderHist();
+  if(!added){ alert('文件里没有可导入的报价数据'); return; }
+  alert('已导入 ' + added + ' 份报价，点列表里的「载入」即可继续编辑');
+}
+
+function histImportFile(file){
+  if(!file) return;
+  const fr = new FileReader();
+  fr.onload = function(){ histImportText(String(fr.result || '')); };
+  fr.onerror = function(){ alert('读取文件失败'); };
+  fr.readAsText(file, 'utf-8');
+}
+
 function histLoad(id){
   const rec = getHist().filter(function(x){ return x.id === id; })[0];
   if(!rec) return;
@@ -2431,6 +2505,14 @@ function wireHist(){
   });
   document.getElementById('histClose').addEventListener('click', function(){ m.classList.remove('open'); });
   document.getElementById('histSave').addEventListener('click', histSaveCurrent);
+  document.getElementById('histExportCur').addEventListener('click', histExportCurrent);
+  document.getElementById('histImport').addEventListener('click', function(){
+    document.getElementById('histFile').click();
+  });
+  document.getElementById('histFile').addEventListener('change', function(e){
+    histImportFile(e.target.files && e.target.files[0]);
+    e.target.value = '';
+  });
   m.addEventListener('mousedown', function(e){ if(e.target === m) m.classList.remove('open'); });
   document.getElementById('histName').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); histSaveCurrent(); }
