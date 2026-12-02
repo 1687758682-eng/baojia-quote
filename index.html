@@ -280,6 +280,8 @@
 
   /* ---------- totals ---------- */
   .bottom{display:flex; gap:18px; align-items:flex-start; margin-top:6px}
+  .notes-ol{outline:none; cursor:text}
+  .notes-ol li{margin:1px 0}
   .notes{flex:1; font-size:10.5px; color:#5b6b7f; line-height:1.9}
   .notes b{color:#33465c}
   .totals{width:290px; font-size:12.5px; flex:none}
@@ -448,6 +450,7 @@
   @page{ size:A4; margin:11mm }
   @media print{
     @page{ size:A4; margin:0 }
+    .tbl-wrap{overflow:visible !important}
     body{background:#fff}
     .no-print{display:none !important}
     .sheet{width:auto; min-height:auto; margin:0; padding:11mm 10mm; box-shadow:none; border-radius:0}
@@ -580,9 +583,9 @@
   <div class="bottom">
     <div class="notes">
       <b>报价说明</b>
-      <ol style="margin:4px 0 0;padding-left:17px">
+      <ol class="notes-ol" contenteditable="true" spellcheck="false" style="margin:4px 0 0;padding-left:17px">
         <li>本公司专业生产：防爆配电箱 / 柜。</li>
-        <li>本报价单为按图纸之评估报价，如与实际需求或图纸不符，报价将予以调整。</li>
+        <li>本报价单为按图纸或需求之评估报价，如与实际需求或图纸不符，报价将予以调整。</li>
         <li>运输方式：市区物流自提。</li>
         <li>付款方式：预付 30%，发货前付 70%。</li>
         <li>交货期：合同签订后并收到预付款及图纸确认后 10 个工作日内。</li>
@@ -1513,6 +1516,26 @@ function renumber(){
   });
 }
 
+function syncFreightNote(force){
+  const ol = document.querySelector('.notes ol');
+  if(!ol) return;
+  let spec = '';
+  state.groups.forEach(function(g){
+    (g.items || []).forEach(function(it){
+      if(!spec && isFreight(it.name) && it.spec) spec = it.spec;
+    });
+  });
+  if(!spec) return;
+  if(!force && state.freightNote === spec) return;
+  const li = ol.children[2];
+  if(li){
+    li.textContent = '运输方式：' + spec + '。';
+    state.freightNote = spec;
+    state.notesHtml = ol.innerHTML;
+    save();
+  }
+}
+
 function recalc(){
   /* 运费 = 全部非运费明细合计 × 费率（自提 3% / 送货上门 5%） */
   let baseAll = 0;
@@ -1574,6 +1597,7 @@ function recalc(){
   $('#taxAmt').textContent = fmt(tax);
   $('#grandTotal').textContent = '¥ ' + fmt(grand);
   $('#upperText').textContent = rmbUpper(grand);
+  syncFreightNote(false);
   return { sub, disc, base, tax, grand };
 }
 
@@ -1995,14 +2019,17 @@ function collectRows(){
 
   push(blank(), 8);
 
-  [
-    '1. 本公司专业生产：防爆配电箱 / 柜。',
-    '2. 本报价单为按图纸之评估报价，如与实际需求或图纸不符，报价将予以调整。',
-    '3. 运输方式：市区物流自提。',
-    '4. 付款方式：预付 30%，发货前付 70%。',
-    '5. 交货期：合同签订后并收到预付款及图纸确认后 10 个工作日内。',
-    '6. 报价有效期：报价核准之日起 7 个工作日。'
-  ].forEach(function(tx){
+  (function(){
+    const live = [].map.call(document.querySelectorAll('.notes ol li'), function(li){ return li.textContent.trim(); });
+    return live.length ? live : [
+      '1. 本公司专业生产：防爆配电箱 / 柜。',
+      '2. 本报价单为按图纸或需求之评估报价，如与实际需求或图纸不符，报价将予以调整。',
+      '3. 运输方式：市区物流自提。',
+      '4. 付款方式：预付 30%，发货前付 70%。',
+      '5. 交货期：合同签订后并收到预付款及图纸确认后 10 个工作日内。',
+      '6. 报价有效期：报价核准之日起 7 个工作日。'
+    ].map(function(t, i){ return t; });
+  })().forEach(function(tx){
     const r = rows.length + 1;
     push(fit([[tx, 8]]), 16);
     merge(r, 'A', LC);
@@ -2410,8 +2437,20 @@ function wireHist(){
   });
 }
 
+function applyNotes(){
+  const ol = document.querySelector('.notes ol');
+  if(!ol) return;
+  if(state.notesHtml) ol.innerHTML = state.notesHtml;
+  ol.addEventListener('input', function(){
+    state.notesHtml = ol.innerHTML;
+    save();
+  });
+  syncFreightNote(true);
+}
+
 init();
 wireHist();
+applyNotes();
 </script>
 </body>
 </html>
