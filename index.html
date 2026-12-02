@@ -1204,7 +1204,7 @@ function onPickName(tr, item, value){
     item.brand = '友泰';
     item.price = FIXED_PRICE[value];
   }
-  if(isFreight(value) && !item.spec) item.spec = FREIGHT_SPECS[0];
+  if(isFreight(value)){ if(!item.spec) item.spec = FREIGHT_SPECS[0]; item.manualPrice = false; item.autoPrice = null; }
   applyDefaultUnit(tr, item);
   if(tr.__brand) tr.__brand.value = item.brand || '';
   if(tr.__spec) tr.__spec.value = item.spec || '';
@@ -1223,7 +1223,7 @@ function onPickBrand(tr, item, value){
 }
 
 function onPickSpec(tr, item, value){
-  if(isFreight(item.name)){ recalc(); save(); return; }
+  if(isFreight(item.name)){ item.manualPrice = false; item.autoPrice = null; if(tr.__price) tr.__price.value = ''; recalc(); save(); return; }
   const p = dbPrice(item.name, item.brand, value);
   if(p === null || p === undefined) return;
   item.price = p;
@@ -1566,11 +1566,21 @@ function recalc(){
       if(!isFreight(it.name)) return;
       const rate = FREIGHT_RATE[it.spec] != null ? FREIGHT_RATE[it.spec] : FREIGHT_RATE[FREIGHT_SPECS[0]];
       const amt = Math.round(baseAll * rate * 100) / 100;
-      it.price = amt;
       it.qty = 1;
       if(it.disc == null || it.disc === '') it.disc = 100;
       const tr = rows[i];
-      if(tr && tr.__price) tr.__price.value = amt ? amt : '';
+      if(it.autoPrice == null) it.autoPrice = amt;
+      const rawVal = tr && tr.__price ? String(tr.__price.value).trim() : '';
+      const typed = rawVal === '' ? null : num(rawVal);
+      if(!it.manualPrice && typed !== null && Math.abs(typed - it.autoPrice) > 0.005){
+        it.manualPrice = true;
+        it.price = typed;
+      }
+      if(!it.manualPrice){
+        it.price = amt;
+        it.autoPrice = amt;
+        if(tr && tr.__price) tr.__price.value = amt ? amt : '';
+      }
     });
   });
 
