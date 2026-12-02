@@ -324,6 +324,13 @@
         font-size:9.5px; color:#a8b4c2; text-align:center; letter-spacing:1px}
 
   /* ---------- option manager ---------- */
+  .foot-wrap{position:relative}
+  .foot-btn{position:absolute; right:0; top:-16px; border:1px solid #dbe6f0; background:#f4f8fc;
+    color:#6b7d92; font-size:10px; padding:1px 8px; border-radius:3px; cursor:pointer; line-height:1.6}
+  .foot-btn:hover{color:var(--blue); border-color:#b9d2ea}
+  .foot-wrap.off .foot{display:none}
+  .foot-off{display:none; text-align:center; font-size:10px; color:#9aa8b8; padding:6px 0 10px}
+  .foot-wrap.off .foot-off{display:block}
   .modal{position:fixed; inset:0; background:rgba(12,28,48,.45); display:none; z-index:100;
          align-items:center; justify-content:center}
   .modal.open{display:flex}
@@ -630,7 +637,11 @@
     <div class="sign-off no-print" id="signOff">签章区已隐藏 · 导出与打印时不显示</div>
   </div>
 
-  <div class="foot">本报价单经双方确认后可作为合同附件 · 报价单号 <span id="footNo"></span></div>
+  <div class="foot-wrap" id="footWrap">
+    <button id="btnFoot" type="button" class="foot-btn no-print">隐藏</button>
+    <div class="foot">本报价单经双方确认后可作为合同附件 · 报价单号 <span id="footNo"></span></div>
+    <div class="foot-off no-print" id="footOff">页脚已隐藏 · 导出与打印时不显示</div>
+  </div>
 </div>
 
 
@@ -831,7 +842,7 @@ function defaultState(){
       company2:'浙江御恒电气有限公司'
     },
     groups: [],
-    hideSign:false, hideCustomer:false, taxRate:0.13, optVersion:6, showDiscount:true,
+    hideSign:false, hideCustomer:false, hideFoot:false, taxRate:0.13, optVersion:6, showDiscount:true,
     addonShell:55, addonMini:15,
     options: cloneOptions()
   };
@@ -1634,6 +1645,14 @@ function customerEmpty(){
   return true;
 }
 
+function applyFoot(){
+  const w = document.getElementById('footWrap');
+  const b = document.getElementById('btnFoot');
+  if(!w) return;
+  w.classList.toggle('off', !!state.hideFoot);
+  if(b) b.textContent = state.hideFoot ? '显示' : '隐藏';
+}
+
 function applyCust(){
   const w = document.getElementById('custWrap');
   if(!w) return;
@@ -1905,6 +1924,13 @@ function init(){
   $('#btnSign').addEventListener('click', ()=>{
     state.hideSign = !state.hideSign;
     applySign(); save();
+  });
+
+  applyFoot();
+  const btnFoot = document.getElementById('btnFoot');
+  if(btnFoot) btnFoot.addEventListener('click', ()=>{
+    state.hideFoot = !state.hideFoot;
+    applyFoot(); save();
   });
 
   $('#btnAddGroup').addEventListener('click', ()=>{
